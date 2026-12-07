@@ -38,7 +38,7 @@ export function EditTopBar({
         placeholder="简历标题"
         aria-label="简历标题"
         onChange={(e) => onTitleChange(e.target.value)}
-        className="hover:border-input focus-visible:border-ring h-7 w-full max-w-[300px] border-transparent bg-transparent text-[13px] shadow-none transition-colors"
+        className="hover:border-input focus-visible:border-ring h-7 w-full max-w-75 border-transparent bg-transparent text-[13px] shadow-none transition-colors"
       />
       <div className="ml-auto flex items-center gap-1">
         {actions}

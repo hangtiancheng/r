@@ -16,7 +16,7 @@ import { parseResumeJson } from "@/lib/import";
 
 function WorkspaceSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-[1120px] px-3 py-4">
+    <div className="mx-auto w-full max-w-280 px-3 py-4">
       <Skeleton className="h-10 w-full rounded-t-xl" />
       <Skeleton className="h-[70dvh] w-full rounded-b-xl" />
     </div>
