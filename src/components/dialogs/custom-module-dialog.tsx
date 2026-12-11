@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useSignal } from "@preact/signals";
 import { Trash2Icon } from "lucide-react";
 
 import { MarkdownField } from "@/components/controls/markdown-field";
@@ -19,7 +19,7 @@ export interface CustomModuleDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title?: string;
-  module: CustomModule | undefined;
+  module: CustomModule;
   onChange: (patch: Partial<CustomModule>) => void;
   onRemove?: () => void;
   onConfirm?: () => void;
@@ -36,17 +36,13 @@ export function CustomModuleDialog({
   onConfirm,
   report,
 }: CustomModuleDialogProps) {
-  const [showNameError, setShowNameError] = useState(false);
-  useEffect(() => {
-    if (open) setShowNameError(false);
-  }, [open, module?.id]);
-  if (!module) return null;
+  const showNameError = useSignal(false);
   const nameError =
     issueFor(report, `custom:${module.id}:name`) ??
-    (showNameError && !module.name.trim() ? "请填写模块名称" : undefined);
+    (showNameError.value && !module.name.trim() ? "请填写模块名称" : undefined);
   const handleConfirm = () => {
     if (!module.name.trim()) {
-      setShowNameError(true);
+      showNameError.value = true;
       return;
     }
     onConfirm?.();
@@ -83,8 +79,8 @@ export function CustomModuleDialog({
             aria-label="模块名称"
             aria-invalid={!!nameError}
             onChange={(e) => {
-              setShowNameError(false);
-              onChange({ name: e.target.value });
+              showNameError.value = false;
+              onChange({ name: e.currentTarget.value });
             }}
           />
           <FieldError>{nameError}</FieldError>

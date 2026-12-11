@@ -63,7 +63,7 @@ export function HonorDialog({
                   placeholder="奖项名称"
                   aria-invalid={!!nameError}
                   onChange={(e) =>
-                    list.update(item.id, { name: e.target.value })
+                    list.update(item.id, { name: e.currentTarget.value })
                   }
                 />
                 <FieldError>{nameError}</FieldError>
@@ -74,7 +74,7 @@ export function HonorDialog({
                   value={item.issuer}
                   placeholder="颁奖机构"
                   onChange={(e) =>
-                    list.update(item.id, { issuer: e.target.value })
+                    list.update(item.id, { issuer: e.currentTarget.value })
                   }
                 />
               </Field>

@@ -1,7 +1,7 @@
-import * as React from "react";
+import type * as Preact from "preact";
 import { cn } from "cn";
 
-function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
+function Textarea({ className, ...props }: Preact.ComponentProps<"textarea">) {
   return (
     <textarea
       data-slot="textarea"

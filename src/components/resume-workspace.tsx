@@ -1,4 +1,4 @@
-import { useCallback, useRef } from "react";
+import { useRef } from "preact/hooks";
 
 import { EditDialogs } from "@/components/dialogs/edit-dialogs";
 import { ModulePanel } from "@/components/modules/module-panel";
@@ -25,11 +25,10 @@ function WorkspaceSkeleton() {
 
 export function ResumeWorkspace() {
   const {
-    data,
-    draft,
-    editing,
+    data: resumeData,
+    draft: resumeDraft,
     saving,
-    showErrors,
+    report,
     dialog,
     setDialog,
     patchDraft,
@@ -49,34 +48,33 @@ export function ResumeWorkspace() {
   } = useResumeDoc();
   const paperRef = useRef<HTMLDivElement>(null);
   const { exporting, exportPdf, downloadJson, copyJson } = useResumeExport(
-    data,
+    resumeData,
     paperRef,
   );
 
-  const resetDefaults = useCallback(async () => {
+  async function resetDefaults() {
     await resetResume();
     cancelEdit();
     toast.add({ title: "已恢复默认简历" });
-  }, [cancelEdit]);
+  }
 
-  const importJson = useCallback(
-    async (file: File) => {
-      try {
-        const doc = parseResumeJson(await file.text());
-        await saveResume(doc);
-        cancelEdit();
-        toast.add({ title: "简历已导入", description: file.name });
-      } catch (err) {
-        toast.add({
-          title: "导入失败",
-          description: err instanceof Error ? err.message : "简历 JSON 不合法",
-          type: "error",
-        });
-      }
-    },
-    [cancelEdit],
-  );
+  async function importJson(file: File) {
+    try {
+      const doc = parseResumeJson(await file.text());
+      await saveResume(doc);
+      cancelEdit();
+      toast.add({ title: "简历已导入", description: file.name });
+    } catch (err) {
+      toast.add({
+        title: "导入失败",
+        description: err instanceof Error ? err.message : "简历 JSON 不合法",
+        type: "error",
+      });
+    }
+  }
 
+  const data = resumeData.value;
+  const draft = resumeDraft.value;
   if (!data) {
     return <WorkspaceSkeleton />;
   }
@@ -87,7 +85,7 @@ export function ResumeWorkspace() {
         <div className="flex items-start gap-3">
           <Card className="min-w-0 flex-1 gap-0 rounded-xl py-0 shadow-[0_1px_2px_rgba(20,46,77,0.05),0_16px_40px_-16px_rgba(20,46,77,0.20)] print:rounded-none print:bg-white print:shadow-none print:ring-0">
             <div className="print:hidden">
-              {editing && draft ? (
+              {draft ? (
                 <EditTopBar
                   title={draft.title}
                   saving={saving}
@@ -125,13 +123,13 @@ export function ResumeWorkspace() {
               )}
             </div>
             <ResumePaper
-              ref={paperRef}
+              paperRef={paperRef}
               data={data}
-              editing={editing}
+              editing={!!draft}
               onOpen={setDialog}
             />
           </Card>
-          {editing && draft && (
+          {draft && (
             <ModulePanel
               data={draft}
               onOpen={setDialog}
@@ -145,12 +143,12 @@ export function ResumeWorkspace() {
           )}
         </div>
       </div>
-      {editing && draft && (
+      {draft && (
         <EditDialogs
           dialog={dialog}
           setDialog={setDialog}
           draft={draft}
-          showErrors={showErrors}
+          report={report}
           patchDraft={patchDraft}
           pendingModule={pendingModule}
           onPatchPendingModule={patchPendingModule}

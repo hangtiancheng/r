@@ -1,11 +1,11 @@
-import { useMemo } from "react";
+import type * as Preact from "preact";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 
-function FieldSet({ className, ...props }: React.ComponentProps<"fieldset">) {
+function FieldSet({ className, ...props }: Preact.ComponentProps<"fieldset">) {
   return (
     <fieldset
       data-slot="field-set"
@@ -22,7 +22,7 @@ function FieldLegend({
   className,
   variant = "legend",
   ...props
-}: React.ComponentProps<"legend"> & { variant?: "legend" | "label" }) {
+}: Preact.ComponentProps<"legend"> & { variant?: "legend" | "label" }) {
   return (
     <legend
       data-slot="field-legend"
@@ -36,7 +36,7 @@ function FieldLegend({
   );
 }
 
-function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
+function FieldGroup({ className, ...props }: Preact.ComponentProps<"div">) {
   return (
     <div
       data-slot="field-group"
@@ -71,7 +71,7 @@ function Field({
   className,
   orientation = "vertical",
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof fieldVariants>) {
+}: Preact.ComponentProps<"div"> & VariantProps<typeof fieldVariants>) {
   return (
     <div
       role="group"
@@ -83,7 +83,7 @@ function Field({
   );
 }
 
-function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
+function FieldContent({ className, ...props }: Preact.ComponentProps<"div">) {
   return (
     <div
       data-slot="field-content"
@@ -99,7 +99,7 @@ function FieldContent({ className, ...props }: React.ComponentProps<"div">) {
 function FieldLabel({
   className,
   ...props
-}: React.ComponentProps<typeof Label>) {
+}: Preact.ComponentProps<typeof Label>) {
   return (
     <Label
       data-slot="field-label"
@@ -113,7 +113,7 @@ function FieldLabel({
   );
 }
 
-function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
+function FieldTitle({ className, ...props }: Preact.ComponentProps<"div">) {
   return (
     <div
       data-slot="field-label"
@@ -126,7 +126,7 @@ function FieldTitle({ className, ...props }: React.ComponentProps<"div">) {
   );
 }
 
-function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
+function FieldDescription({ className, ...props }: Preact.ComponentProps<"p">) {
   return (
     <p
       data-slot="field-description"
@@ -145,8 +145,8 @@ function FieldSeparator({
   children,
   className,
   ...props
-}: React.ComponentProps<"div"> & {
-  children?: React.ReactNode;
+}: Preact.ComponentProps<"div"> & {
+  children?: Preact.ComponentChildren;
 }) {
   return (
     <div
@@ -176,35 +176,21 @@ function FieldError({
   children,
   errors,
   ...props
-}: React.ComponentProps<"div"> & {
+}: Preact.ComponentProps<"div"> & {
   errors?: Array<{ message?: string } | undefined>;
 }) {
-  const content = useMemo(() => {
-    if (children) {
-      return children;
+  let content = children;
+  if (!content && errors?.length) {
+    const messages = [...new Set(errors.map((error) => error?.message))];
+    content = messages[0];
+    if (messages.length > 1) {
+      content = (
+        <ul className="ml-4 flex list-disc flex-col gap-1">
+          {messages.map((message) => message && <li key={message}>{message}</li>)}
+        </ul>
+      );
     }
-
-    if (!errors?.length) {
-      return null;
-    }
-
-    const uniqueErrors = [
-      ...new Map(errors.map((error) => [error?.message, error])).values(),
-    ];
-
-    if (uniqueErrors?.length == 1) {
-      return uniqueErrors[0]?.message;
-    }
-
-    return (
-      <ul className="ml-4 flex list-disc flex-col gap-1">
-        {uniqueErrors.map(
-          (error, index) =>
-            error?.message && <li key={index}>{error.message}</li>,
-        )}
-      </ul>
-    );
-  }, [children, errors]);
+  }
 
   if (!content) {
     return null;

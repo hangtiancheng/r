@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentChildren } from "preact";
 import { cn } from "cn";
 
 import { HEAD_BLUE } from "@/components/paper/paper-tokens";
@@ -10,7 +10,7 @@ export interface PaperSectionProps {
   editing: boolean;
   onOpen: (target: ModuleTarget) => void;
   hidden?: boolean;
-  children: ReactNode;
+  children: ComponentChildren;
 }
 
 export function PaperSection({

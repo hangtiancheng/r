@@ -72,7 +72,7 @@ export function ProjectDialog({
                   placeholder="项目名称"
                   aria-invalid={!!nameError}
                   onChange={(e) =>
-                    list.update(item.id, { name: e.target.value })
+                    list.update(item.id, { name: e.currentTarget.value })
                   }
                 />
                 <FieldError>{nameError}</FieldError>
@@ -83,7 +83,7 @@ export function ProjectDialog({
                   value={item.duty}
                   placeholder="全栈开发"
                   onChange={(e) =>
-                    list.update(item.id, { duty: e.target.value })
+                    list.update(item.id, { duty: e.currentTarget.value })
                   }
                 />
               </Field>
@@ -94,7 +94,7 @@ export function ProjectDialog({
                 type="url"
                 value={item.repo}
                 placeholder="https://github.com/..."
-                onChange={(e) => list.update(item.id, { repo: e.target.value })}
+                onChange={(e) => list.update(item.id, { repo: e.currentTarget.value })}
               />
             </Field>
             <MarkdownField

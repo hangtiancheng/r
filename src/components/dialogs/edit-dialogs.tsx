@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import type { ReadonlySignal } from "@preact/signals";
 
 import { BaseInfoDialog } from "@/components/dialogs/base-info-dialog";
 import { CustomModuleDialog } from "@/components/dialogs/custom-module-dialog";
@@ -8,15 +8,15 @@ import { ProjectDialog } from "@/components/dialogs/project-dialog";
 import { WorkDialog } from "@/components/dialogs/work-dialog";
 import { isSameTarget } from "@/lib/modules";
 import type { CustomModule, ModuleTarget, ResumeDoc } from "@/lib/types";
-import { EMPTY_REPORT, validateResume } from "@/lib/validation";
+import { EMPTY_REPORT, type ValidationReport } from "@/lib/validation";
 
 export interface EditDialogsProps {
-  dialog: ModuleTarget | null;
+  dialog: ReadonlySignal<ModuleTarget | null>;
   setDialog: (target: ModuleTarget | null) => void;
   draft: ResumeDoc;
-  showErrors: boolean;
+  report: ReadonlySignal<ValidationReport>;
   patchDraft: (patch: (doc: ResumeDoc) => void) => void;
-  pendingModule: CustomModule | null;
+  pendingModule: ReadonlySignal<CustomModule | null>;
   onPatchPendingModule: (patch: Partial<CustomModule>) => void;
   onCommitPendingModule: () => void;
   onDiscardPendingModule: () => void;
@@ -24,21 +24,20 @@ export interface EditDialogsProps {
 }
 
 export function EditDialogs({
-  dialog,
+  dialog: activeDialog,
   setDialog,
   draft,
-  showErrors,
+  report: draftReport,
   patchDraft,
-  pendingModule,
+  pendingModule: pending,
   onPatchPendingModule,
   onCommitPendingModule,
   onDiscardPendingModule,
   onRemoveCustomModule,
 }: EditDialogsProps) {
-  const report = useMemo(
-    () => (showErrors ? validateResume(draft) : EMPTY_REPORT),
-    [draft, showErrors],
-  );
+  const dialog = activeDialog.value;
+  const report = draftReport.value;
+  const pendingModule = pending.value;
   const bind = (target: ModuleTarget) => ({
     open: isSameTarget(dialog, target),
     onOpenChange: (open: boolean) => setDialog(open ? target : null),
@@ -79,6 +78,7 @@ export function EditDialogs({
       />
       {customModule && (
         <CustomModuleDialog
+          key={customModule.id}
           {...bind({ customId: customModule.id })}
           title={customModule.name.trim() || "自定义模块"}
           module={customModule}
@@ -97,17 +97,20 @@ export function EditDialogs({
           report={report}
         />
       )}
-      <CustomModuleDialog
-        open={!!pendingModule}
-        onOpenChange={(open) => {
-          if (!open) onDiscardPendingModule();
-        }}
-        title="新增自定义模块"
-        module={pendingModule ?? undefined}
-        onChange={onPatchPendingModule}
-        onConfirm={onCommitPendingModule}
-        report={EMPTY_REPORT}
-      />
+      {pendingModule && (
+        <CustomModuleDialog
+          key={pendingModule.id}
+          open
+          onOpenChange={(open) => {
+            if (!open) onDiscardPendingModule();
+          }}
+          title="新增自定义模块"
+          module={pendingModule}
+          onChange={onPatchPendingModule}
+          onConfirm={onCommitPendingModule}
+          report={EMPTY_REPORT}
+        />
+      )}
     </>
   );
 }

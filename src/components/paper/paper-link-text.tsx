@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment } from "preact";
 
 import { LINK } from "@/components/paper/paper-tokens";
 

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentChildren } from "preact";
 import { Trash2Icon } from "lucide-react";
 import { cn } from "cn";
 
@@ -19,7 +19,7 @@ export interface EntryCardProps {
   hidden?: boolean;
   onToggleHidden: () => void;
   onDelete: () => void;
-  children: ReactNode;
+  children: ComponentChildren;
 }
 
 export function EntryCard({

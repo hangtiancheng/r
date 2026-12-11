@@ -1,9 +1,10 @@
 "use client";
 
-import * as React from "react";
+import type * as Preact from "preact";
+
 import { cn } from "cn";
 
-function Label({ className, ...props }: React.ComponentProps<"label">) {
+function Label({ className, ...props }: Preact.ComponentProps<"label">) {
   return (
     <label
       data-slot="label"

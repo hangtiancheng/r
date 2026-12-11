@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
-import { useLiveQuery } from "dexie-react-hooks";
+import { batch, computed, signal } from "@preact/signals";
+import { liveQuery } from "dexie";
+import { useEffect, useRef } from "preact/hooks";
 
 import { toast } from "@/components/ui/toast";
 import { RESUME_ID, db, initResume, saveResume } from "@/lib/db";
@@ -12,7 +13,7 @@ import type {
   ModuleTarget,
   ResumeDoc,
 } from "@/lib/types";
-import { validateResume } from "@/lib/validation";
+import { EMPTY_REPORT, validateResume } from "@/lib/validation";
 
 function itemLists(
   doc: ResumeDoc,
@@ -25,161 +26,166 @@ function itemLists(
   };
 }
 
-export function useResumeDoc() {
-  const doc = useLiveQuery(async () => {
-    const stored = await db.resumes.get(RESUME_ID);
-    return stored ? normalizeResume(stored) : stored;
-  }, []);
-
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState<ResumeDoc | null>(null);
-  const [dialog, setDialogState] = useState<ModuleTarget | null>(null);
-  const [pendingModule, setPendingModule] = useState<CustomModule | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [showErrors, setShowErrors] = useState(false);
-
-  useEffect(() => {
-    void initResume();
-  }, []);
-
-  const setDialog = useCallback((target: ModuleTarget | null) => {
-    setDialogState((prev) => (isSameTarget(prev, target) ? prev : target));
-  }, []);
-
-  const patchDraft = useCallback((patch: (doc: ResumeDoc) => void) => {
-    setDraft((prev) => {
-      if (!prev) return prev;
-      const next = structuredClone(prev);
-      patch(next);
-      return next;
-    });
-  }, []);
-
-  const toggleModule = useCallback(
-    (kind: ModuleKind) => {
-      patchDraft((d) => {
-        const hidden = d.hiddenModules ?? [];
-        d.hiddenModules = hidden.includes(kind)
-          ? hidden.filter((k) => k !== kind)
-          : [...hidden, kind];
-      });
-    },
-    [patchDraft],
+function createResumeState() {
+  const doc = signal<ResumeDoc | undefined>(undefined);
+  const draft = signal<ResumeDoc | null>(null);
+  const dialog = signal<ModuleTarget | null>(null);
+  const pendingModule = signal<CustomModule | null>(null);
+  const saving = signal(false);
+  const showErrors = signal(false);
+  const data = computed(() => draft.value ?? doc.value);
+  const draftReport = computed(() =>
+    draft.value ? validateResume(draft.value) : EMPTY_REPORT,
+  );
+  const report = computed(() =>
+    showErrors.value ? draftReport.value : EMPTY_REPORT,
   );
 
-  const toggleItem = useCallback(
-    (kind: ModuleKind, id: string) => {
-      patchDraft((d) => {
-        const item = itemLists(d)[kind]?.find((it) => it.id === id);
-        if (item) item.hidden = !item.hidden;
-      });
-    },
-    [patchDraft],
-  );
+  function setDialog(target: ModuleTarget | null) {
+    if (!isSameTarget(dialog.value, target)) dialog.value = target;
+  }
 
-  const toggleCustomModule = useCallback(
-    (id: string) => {
-      patchDraft((d) => {
-        const module = d.customModules.find((it) => it.id === id);
-        if (module) module.hidden = !module.hidden;
-      });
-    },
-    [patchDraft],
-  );
+  function patchDraft(patch: (doc: ResumeDoc) => void) {
+    if (!draft.value || saving.value) return;
+    const next = structuredClone(draft.value);
+    patch(next);
+    draft.value = next;
+  }
 
-  const addCustomModule = useCallback(() => {
-    setPendingModule(newCustomModule());
-  }, []);
-
-  const moveModule = useCallback(
-    (activeKey: string, overKey: string) => {
-      patchDraft((d) => {
-        const order = orderedModuleTargets(d).map(targetKey);
-        const from = order.indexOf(activeKey);
-        const to = order.indexOf(overKey);
-        if (from < 0 || to < 0 || from === to) return;
-        order.splice(to, 0, ...order.splice(from, 1));
-        d.moduleOrder = order;
-      });
-    },
-    [patchDraft],
-  );
-
-  const patchPendingModule = useCallback((patch: Partial<CustomModule>) => {
-    setPendingModule((prev) => (prev ? { ...prev, ...patch } : prev));
-  }, []);
-
-  const commitPendingModule = useCallback(() => {
-    if (!pendingModule) return;
+  function toggleModule(kind: ModuleKind) {
     patchDraft((d) => {
-      d.customModules = [...d.customModules, pendingModule];
-      d.moduleOrder.push(targetKey({ customId: pendingModule.id }));
+      const hidden = d.hiddenModules ?? [];
+      d.hiddenModules = hidden.includes(kind)
+        ? hidden.filter((k) => k !== kind)
+        : [...hidden, kind];
     });
-    setPendingModule(null);
-  }, [pendingModule, patchDraft]);
+  }
 
-  const discardPendingModule = useCallback(() => {
-    setPendingModule(null);
-  }, []);
+  function toggleItem(kind: ModuleKind, id: string) {
+    patchDraft((d) => {
+      const item = itemLists(d)[kind]?.find((it) => it.id === id);
+      if (item) item.hidden = !item.hidden;
+    });
+  }
 
-  const removeCustomModule = useCallback(
-    (id: string) => {
+  function toggleCustomModule(id: string) {
+    patchDraft((d) => {
+      const module = d.customModules.find((it) => it.id === id);
+      if (module) module.hidden = !module.hidden;
+    });
+  }
+
+  function addCustomModule() {
+    pendingModule.value = newCustomModule();
+  }
+
+  function moveModule(activeKey: string, overKey: string) {
+    patchDraft((d) => {
+      const order = orderedModuleTargets(d).map(targetKey);
+      const from = order.indexOf(activeKey);
+      const to = order.indexOf(overKey);
+      if (from < 0 || to < 0 || from === to) return;
+      order.splice(to, 0, ...order.splice(from, 1));
+      d.moduleOrder = order;
+    });
+  }
+
+  function patchPendingModule(patch: Partial<CustomModule>) {
+    if (pendingModule.value) {
+      pendingModule.value = { ...pendingModule.value, ...patch };
+    }
+  }
+
+  function commitPendingModule() {
+    const module = pendingModule.value;
+    if (!module || !draft.value || saving.value) return;
+    batch(() => {
       patchDraft((d) => {
-        d.customModules = d.customModules.filter((it) => it.id !== id);
-        d.moduleOrder = d.moduleOrder.filter(
-          (key) => key !== targetKey({ customId: id }),
-        );
+        d.customModules.push(module);
+        d.moduleOrder.push(targetKey({ customId: module.id }));
       });
-    },
-    [patchDraft],
-  );
+      pendingModule.value = null;
+    });
+  }
 
-  const startEdit = useCallback(() => {
-    if (!doc) return;
-    setDraft(structuredClone(doc));
-    setShowErrors(false);
-    setEditing(true);
-  }, [doc]);
+  function discardPendingModule() {
+    pendingModule.value = null;
+  }
 
-  const cancelEdit = useCallback(() => {
-    setEditing(false);
-    setDraft(null);
-    setShowErrors(false);
-    setDialogState(null);
-    setPendingModule(null);
-  }, []);
+  function removeCustomModule(id: string) {
+    patchDraft((d) => {
+      d.customModules = d.customModules.filter((it) => it.id !== id);
+      d.moduleOrder = d.moduleOrder.filter(
+        (key) => key !== targetKey({ customId: id }),
+      );
+    });
+  }
 
-  const saveEdit = useCallback(async (): Promise<boolean> => {
-    if (!draft) return false;
-    const report = validateResume(draft);
-    if (report.issues.length > 0) {
-      const first = report.issues[0];
-      setShowErrors(true);
+  function startEdit() {
+    if (doc.value && !draft.value) draft.value = structuredClone(doc.value);
+  }
+
+  function clearDraft() {
+    batch(() => {
+      draft.value = null;
+      showErrors.value = false;
+      dialog.value = null;
+      pendingModule.value = null;
+    });
+  }
+
+  function cancelEdit() {
+    if (!saving.value) clearDraft();
+  }
+
+  async function saveEdit(): Promise<boolean> {
+    const currentDraft = draft.value;
+    if (!currentDraft || saving.value) return false;
+    const { issues } = draftReport.value;
+    if (issues.length > 0) {
+      showErrors.value = true;
       toast.add({
         title: "保存失败",
-        description: `共 ${report.issues.length} 处校验失败: ${first.message}`,
+        description: `共 ${issues.length} 处校验失败: ${issues[0].message}`,
         type: "error",
       });
       return false;
     }
-    setSaving(true);
+    saving.value = true;
     try {
-      await saveResume(draft);
+      await saveResume(currentDraft);
+      clearDraft();
       toast.add({ title: "已保存", description: "简历已保存" });
-      setEditing(false);
-      setDraft(null);
       return true;
+    } catch {
+      toast.add({ title: "保存失败", type: "error" });
+      return false;
     } finally {
-      setSaving(false);
+      saving.value = false;
     }
-  }, [draft]);
+  }
+
+  function subscribe() {
+    const onError = () => toast.add({ title: "读取简历失败", type: "error" });
+    const subscription = liveQuery(async () => {
+      const stored = await db.resumes.get(RESUME_ID);
+      return stored ? normalizeResume(stored) : undefined;
+    }).subscribe({
+      next: (stored) => (doc.value = stored),
+      error: onError,
+    });
+
+    void initResume().catch(() => {
+      if (!subscription.closed) onError();
+    });
+    return () => subscription.unsubscribe();
+  }
 
   return {
-    data: editing && draft ? draft : doc,
+    data,
     draft,
-    editing,
     saving,
-    showErrors,
+    report,
     dialog,
     setDialog,
     patchDraft,
@@ -196,5 +202,13 @@ export function useResumeDoc() {
     startEdit,
     cancelEdit,
     saveEdit,
+    subscribe,
   };
+}
+
+export function useResumeDoc() {
+  const state = useRef<ReturnType<typeof createResumeState>>(null);
+  const resume = (state.current ??= createResumeState());
+  useEffect(resume.subscribe, [resume]);
+  return resume;
 }

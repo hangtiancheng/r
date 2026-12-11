@@ -17,10 +17,10 @@ export const db = new ResumeDB();
 export const RESUME_ID = 1;
 
 export async function initResume(): Promise<void> {
-  const count = await db.resumes.count();
-  if (count === 0) {
-    await db.resumes.add(structuredClone(DEFAULT_RESUME));
-  }
+  await db.transaction("rw", db.resumes, async () => {
+    const count = await db.resumes.count();
+    if (count === 0) await db.resumes.add(structuredClone(DEFAULT_RESUME));
+  });
 }
 
 export async function saveResume(doc: ResumeDoc): Promise<void> {

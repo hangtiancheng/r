@@ -1,25 +1,26 @@
-import { useLayoutEffect, useState } from "react";
+import { signal, useSignalEffect } from "@preact/signals";
 
 export type Theme = "system" | "light" | "dark";
 
-export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(() => {
-    const saved = document.documentElement.dataset.theme;
-    return saved === "light" || saved === "dark" ? saved : "system";
-  });
+const saved = document.documentElement.dataset.theme;
+const theme = signal<Theme>(
+  saved === "light" || saved === "dark" ? saved : "system",
+);
 
-  useLayoutEffect(() => {
+export function useTheme() {
+  useSignalEffect(() => {
+    const selected = theme.value;
     const root = document.documentElement;
     const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
     const themeColor = document.querySelector<HTMLMetaElement>(
       'meta[name="theme-color"]',
     );
-    root.dataset.theme = theme;
+    root.dataset.theme = selected;
     let printing = false;
 
     const apply = () => {
       const dark =
-        theme === "dark" || (theme === "system" && systemTheme.matches);
+        selected === "dark" || (selected === "system" && systemTheme.matches);
       root.dataset.colorMode = dark && !printing ? "dark" : "light";
       if (themeColor) themeColor.content = dark ? "#121212" : "#f5f5f5";
     };
@@ -36,7 +37,7 @@ export function useTheme() {
     apply();
     window.addEventListener("beforeprint", beforePrint);
     window.addEventListener("afterprint", afterPrint);
-    if (theme === "system") {
+    if (selected === "system") {
       systemTheme.addEventListener("change", apply);
     }
     return () => {
@@ -44,10 +45,10 @@ export function useTheme() {
       window.removeEventListener("afterprint", afterPrint);
       systemTheme.removeEventListener("change", apply);
     };
-  }, [theme]);
+  });
 
   function changeTheme(next: Theme) {
-    setTheme(next);
+    theme.value = next;
     try {
       localStorage.setItem("resume-theme", next);
     } catch {
@@ -55,5 +56,5 @@ export function useTheme() {
     }
   }
 
-  return { theme, changeTheme };
+  return { theme: theme.value, changeTheme };
 }

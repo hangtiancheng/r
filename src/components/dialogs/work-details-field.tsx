@@ -51,7 +51,7 @@ export function WorkDetailsField({ details, onChange }: WorkDetailsFieldProps) {
                 <Input
                   value={detail.title}
                   placeholder="工作内容"
-                  onChange={(e) => patch(detail.id, { title: e.target.value })}
+                  onChange={(e) => patch(detail.id, { title: e.currentTarget.value })}
                 />
                 <MarkdownField
                   label="工作内容"

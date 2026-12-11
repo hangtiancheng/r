@@ -1,6 +1,7 @@
+import type * as Preact from "preact";
 import { cn } from "cn";
 
-function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
+function Skeleton({ className, ...props }: Preact.ComponentProps<"div">) {
   return (
     <div
       data-slot="skeleton"

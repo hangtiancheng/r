@@ -1,9 +1,9 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentChildren, ComponentProps } from "preact";
 
 import { Button } from "@/components/ui/button";
 
 export interface ToolButtonProps extends ComponentProps<typeof Button> {
-  icon: ReactNode;
+  icon: ComponentChildren;
   label: string;
 }
 

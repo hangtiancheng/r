@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId } from "preact/hooks";
 
 import { MonthPicker } from "@/components/controls/month-picker";
 import { Checkbox } from "@/components/ui/checkbox";

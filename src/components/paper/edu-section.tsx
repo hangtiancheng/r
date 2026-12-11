@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, ComponentChildren } from "preact";
 import { cn } from "cn";
 
 import { PaperSection } from "@/components/paper/paper-section";
@@ -61,7 +61,7 @@ export function EduSection({
     >
       <div className="grid gap-y-0.5 leading-5" style={gridStyle}>
         {visible.flatMap((item) => {
-          const cells: ReactNode[] = [];
+          const cells: ComponentChildren[] = [];
           fields.forEach((field, i) => {
             if (i > 0) {
               const current = field.value(item).trim();

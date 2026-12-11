@@ -1,6 +1,7 @@
 "use client";
 
-import * as React from "react";
+import type * as Preact from "preact";
+
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 
@@ -8,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
-function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
+function InputGroup({ className, ...props }: Preact.ComponentProps<"div">) {
   return (
     <div
       data-slot="input-group"
@@ -47,7 +48,7 @@ function InputGroupAddon({
   className,
   align = "inline-start",
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof inputGroupAddonVariants>) {
+}: Preact.ComponentProps<"div"> & VariantProps<typeof inputGroupAddonVariants>) {
   return (
     <div
       role="group"
@@ -89,7 +90,7 @@ function InputGroupButton({
   variant = "ghost",
   size = "xs",
   ...props
-}: Omit<React.ComponentProps<typeof Button>, "size" | "type"> &
+}: Omit<Preact.ComponentProps<typeof Button>, "size" | "type"> &
   VariantProps<typeof inputGroupButtonVariants> & {
     type?: "button" | "submit" | "reset";
   }) {
@@ -104,7 +105,7 @@ function InputGroupButton({
   );
 }
 
-function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
+function InputGroupText({ className, ...props }: Preact.ComponentProps<"span">) {
   return (
     <span
       className={cn(
@@ -119,7 +120,7 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
 function InputGroupInput({
   className,
   ...props
-}: React.ComponentProps<"input">) {
+}: Preact.ComponentProps<typeof Input>) {
   return (
     <Input
       data-slot="input-group-control"
@@ -135,7 +136,7 @@ function InputGroupInput({
 function InputGroupTextarea({
   className,
   ...props
-}: React.ComponentProps<"textarea">) {
+}: Preact.ComponentProps<"textarea">) {
   return (
     <Textarea
       data-slot="input-group-control"

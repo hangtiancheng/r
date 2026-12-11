@@ -1,6 +1,7 @@
 "use client";
 
-import * as React from "react";
+import type * as Preact from "preact";
+
 import { Toast as ToastPrimitive } from "@base-ui/react/toast";
 import { cn } from "cn";
 
@@ -138,7 +139,7 @@ function ToastClose({
 }
 
 function ToastIcon({ type }: { type: string | undefined }) {
-  let icon: React.ReactNode = null;
+  let icon: Preact.ComponentChildren = null;
 
   if (type === "success") {
     icon = <CircleCheckIcon aria-hidden="true" />;

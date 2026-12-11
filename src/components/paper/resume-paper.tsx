@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import type { Ref } from "preact";
 
 import { BaseInfoSection } from "@/components/paper/base-info-section";
 import { CustomModuleSection } from "@/components/paper/custom-module-section";
@@ -13,13 +13,18 @@ export interface ResumePaperProps {
   data: ResumeDoc;
   editing: boolean;
   onOpen: (target: ModuleTarget) => void;
-  ref?: Ref<HTMLDivElement>;
+  paperRef?: Ref<HTMLDivElement>;
 }
 
-export function ResumePaper({ data, editing, onOpen, ref }: ResumePaperProps) {
+export function ResumePaper({
+  data,
+  editing,
+  onOpen,
+  paperRef,
+}: ResumePaperProps) {
   const hidden = (kind: ModuleKind) => isModuleHidden(data, kind);
   return (
-    <div ref={ref} className="px-4 py-3.5 text-sm md:px-5 md:py-4 print:p-0">
+    <div ref={paperRef} className="px-4 py-3.5 text-sm md:px-5 md:py-4 print:p-0">
       {orderedModuleTargets(data).map((target) => {
         const key = targetKey(target);
         if ("customId" in target) {

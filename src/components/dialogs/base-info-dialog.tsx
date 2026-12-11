@@ -58,7 +58,7 @@ export function BaseInfoDialog({
             value={base.name}
             placeholder="输入姓名"
             aria-invalid={!!nameError}
-            onChange={(e) => onChange({ name: e.target.value })}
+            onChange={(e) => onChange({ name: e.currentTarget.value })}
           />
           <FieldError>{nameError}</FieldError>
         </Field>
@@ -150,7 +150,7 @@ export function BaseInfoDialog({
               value={base.tel}
               placeholder="输入手机号"
               aria-invalid={!!telError}
-              onChange={(e) => onChange({ tel: e.target.value })}
+              onChange={(e) => onChange({ tel: e.currentTarget.value })}
             />
           </InputGroup>
           <FieldError>{telError}</FieldError>
@@ -165,7 +165,7 @@ export function BaseInfoDialog({
             value={base.email}
             placeholder="输入邮箱"
             aria-invalid={!!emailError}
-            onChange={(e) => onChange({ email: e.target.value })}
+            onChange={(e) => onChange({ email: e.currentTarget.value })}
           />
           <FieldError>{emailError}</FieldError>
         </Field>
@@ -175,7 +175,7 @@ export function BaseInfoDialog({
             id="base-hometown"
             value={base.hometown}
             placeholder="输入籍贯"
-            onChange={(e) => onChange({ hometown: e.target.value })}
+            onChange={(e) => onChange({ hometown: e.currentTarget.value })}
           />
         </Field>
         <Field>
@@ -184,7 +184,7 @@ export function BaseInfoDialog({
             id="base-location"
             value={base.location}
             placeholder="输入所在地"
-            onChange={(e) => onChange({ location: e.target.value })}
+            onChange={(e) => onChange({ location: e.currentTarget.value })}
           />
         </Field>
         <Field>

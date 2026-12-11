@@ -1,7 +1,8 @@
+import type * as Preact from "preact";
 import { cn } from "cn";
 import { Loader2Icon } from "lucide-react";
 
-function Spinner({ className, ...props }: React.ComponentProps<"svg">) {
+function Spinner({ className, ...props }: Preact.ComponentProps<"svg">) {
   return (
     <Loader2Icon
       data-slot="spinner"

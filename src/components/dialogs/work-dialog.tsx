@@ -72,7 +72,7 @@ export function WorkDialog({
                   placeholder="填写公司"
                   aria-invalid={!!companyError}
                   onChange={(e) =>
-                    list.update(item.id, { company: e.target.value })
+                    list.update(item.id, { company: e.currentTarget.value })
                   }
                 />
                 <FieldError>{companyError}</FieldError>
@@ -83,7 +83,7 @@ export function WorkDialog({
                   value={item.department}
                   placeholder="填写部门"
                   onChange={(e) =>
-                    list.update(item.id, { department: e.target.value })
+                    list.update(item.id, { department: e.currentTarget.value })
                   }
                 />
               </Field>
@@ -93,7 +93,7 @@ export function WorkDialog({
                   value={item.position}
                   placeholder="填写职位"
                   onChange={(e) =>
-                    list.update(item.id, { position: e.target.value })
+                    list.update(item.id, { position: e.currentTarget.value })
                   }
                 />
               </Field>

@@ -1,6 +1,6 @@
 import "@/index.css";
 
-import { createRoot } from "react-dom/client";
+import { render } from "preact";
 // import { createAntiCopy } from "@yukino.js/anti-copy";
 
 import App from "@/app";
@@ -20,4 +20,4 @@ if (!app) {
   throw new Error("Missing #app container.");
 }
 
-createRoot(app).render(<App />);
+render(<App />, app);

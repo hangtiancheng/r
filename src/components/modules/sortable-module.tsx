@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentChildren } from "preact";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { cn } from "cn";
@@ -10,7 +10,7 @@ export function SortableModule({
 }: {
   id: string;
   label: string;
-  children: ReactNode;
+  children: ComponentChildren;
 }) {
   const {
     attributes,
@@ -37,6 +37,7 @@ export function SortableModule({
         type="button"
         {...attributes}
         {...listeners}
+        role="button"
         aria-label={`拖动${label}排序`}
         title="拖动排序，也可按空格和方向键调整"
         className="text-muted-foreground/50 hover:bg-muted hover:text-foreground focus-visible:ring-ring absolute top-1 left-0 flex size-7 cursor-grab touch-none items-center justify-center rounded-md outline-none focus-visible:ring-2 active:cursor-grabbing"

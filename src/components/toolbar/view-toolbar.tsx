@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import { useSignal, type ReadonlySignal } from "@preact/signals";
+import { useRef } from "preact/hooks";
 import {
   CopyIcon,
   DownloadIcon,
@@ -26,7 +27,7 @@ import { Spinner } from "@/components/ui/spinner";
 
 export interface ViewToolbarProps {
   title: string;
-  exporting: boolean;
+  exporting: ReadonlySignal<boolean>;
   onEdit: () => void;
   onExportPdf: () => void;
   onDownloadJson: () => void;
@@ -46,7 +47,8 @@ export function ViewToolbar({
   onReset,
 }: ViewToolbarProps) {
   const importInputRef = useRef<HTMLInputElement>(null);
-  const [resetOpen, setResetOpen] = useState(false);
+  const resetOpen = useSignal(false);
+  const isExporting = exporting.value;
   return (
     <div className="border-border/60 bg-background/85 sticky top-0 z-20 flex h-10 items-center gap-1 rounded-t-xl border-b px-2 backdrop-blur-sm">
       <div className="text-foreground/85 min-w-0 flex-1 truncate px-1.5 text-[13px] font-medium">
@@ -59,7 +61,7 @@ export function ViewToolbar({
       <Separator orientation="vertical" className="h-3.5" />
       <ToolButton
         icon={
-          exporting ? (
+          isExporting ? (
             <Spinner data-icon="inline-start" />
           ) : (
             <FileDownIcon data-icon="inline-start" />
@@ -67,7 +69,7 @@ export function ViewToolbar({
         }
         label="导出"
         title="导出为 PDF 文件"
-        disabled={exporting}
+        disabled={isExporting}
         onClick={onExportPdf}
       />
       <Separator orientation="vertical" className="h-3.5" />
@@ -99,7 +101,7 @@ export function ViewToolbar({
           <DropdownMenuSeparator />
           <DropdownMenuItem
             variant="destructive"
-            onClick={() => setResetOpen(true)}
+            onClick={() => (resetOpen.value = true)}
           >
             <RotateCcwIcon data-icon="inline-start" />
             恢复默认简历
@@ -107,10 +109,10 @@ export function ViewToolbar({
         </DropdownMenuContent>
       </DropdownMenu>
       <ResetResumeDialog
-        open={resetOpen}
-        onOpenChange={setResetOpen}
+        open={resetOpen.value}
+        onOpenChange={(open) => (resetOpen.value = open)}
         onReset={() => {
-          setResetOpen(false);
+          resetOpen.value = false;
           onReset();
         }}
       />
@@ -120,8 +122,8 @@ export function ViewToolbar({
         accept="application/json,.json"
         className="hidden"
         onChange={(e) => {
-          const file = e.target.files?.[0];
-          e.target.value = "";
+          const file = e.currentTarget.files?.[0];
+          e.currentTarget.value = "";
           if (file) onImportJson(file);
         }}
       />

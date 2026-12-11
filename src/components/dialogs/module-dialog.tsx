@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentChildren } from "preact";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -15,10 +15,10 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 export interface ModuleDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  title: ReactNode;
-  titleAction?: ReactNode;
+  title: ComponentChildren;
+  titleAction?: ComponentChildren;
   onConfirm?: () => void;
-  children: ReactNode;
+  children: ComponentChildren;
 }
 
 export function ModuleDialog({

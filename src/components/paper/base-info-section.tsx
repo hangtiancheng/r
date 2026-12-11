@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment } from "preact";
 import { cn } from "cn";
 
 import { PaperSection } from "@/components/paper/paper-section";

@@ -1,5 +1,5 @@
 import { defineConfig, type Plugin } from "vite";
-import react from "@vitejs/plugin-react";
+import preact from "@preact/preset-vite";
 import tailwindcss from "@tailwindcss/vite";
 import { resolve } from "node:path";
 import { fileURLToPath, URL } from "node:url";
@@ -28,7 +28,7 @@ const isProd = process.env.NODE_ENV === "production";
 export default defineConfig({
   base: isProd ? "/r/" : "/",
   publicDir: resolve(PKG_DIR, "public"),
-  plugins: [react(), tailwindcss(), fetchPriorityHints()],
+  plugins: [preact(), tailwindcss(), fetchPriorityHints()],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),

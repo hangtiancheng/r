@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSignal } from "@preact/signals";
 import { addYears, endOfYear, format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import { cn } from "cn";
@@ -40,12 +40,12 @@ export function MonthPicker({
   maxDate,
   ...props
 }: MonthPickerProps) {
-  const [open, setOpen] = useState(false);
+  const open = useSignal(false);
   const selected = parseMonth(value);
   const endMonth = maxDate ?? addYears(endOfYear(new Date()), 5);
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open.value} onOpenChange={(next) => (open.value = next)}>
       <PopoverTrigger
         render={
           <Button
@@ -76,7 +76,7 @@ export function MonthPicker({
           components={{ Dropdown: CalendarDropdown }}
           onSelect={(date) => {
             if (date) onChange(format(date, "yyyy-MM"));
-            setOpen(false);
+            open.value = false;
           }}
         />
       </PopoverContent>

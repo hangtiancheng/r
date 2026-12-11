@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSignal } from "@preact/signals";
 import { PanelsTopLeftIcon, PlusIcon } from "lucide-react";
 import { cn } from "cn";
 
@@ -36,9 +36,9 @@ export function ModuleSheet({
   onAddCustomModule,
   className,
 }: ModuleSheetProps) {
-  const [open, setOpen] = useState(false);
+  const open = useSignal(false);
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <Sheet open={open.value} onOpenChange={(next) => (open.value = next)}>
       <SheetTrigger
         render={
           <Button
@@ -64,7 +64,7 @@ export function ModuleSheet({
               size="sm"
               className="bg-primary/8 text-primary hover:bg-primary/15 h-8 shrink-0 gap-1.5 rounded-lg px-3"
               onClick={() => {
-                setOpen(false);
+                open.value = false;
                 onAddCustomModule();
               }}
               aria-label="新增自定义模块"
@@ -81,7 +81,7 @@ export function ModuleSheet({
             <ModuleList
               data={data}
               onOpen={(target) => {
-                setOpen(false);
+                open.value = false;
                 onOpen(target);
               }}
               onToggleModule={onToggleModule}

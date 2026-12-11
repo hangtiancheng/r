@@ -81,7 +81,7 @@ export function EduDialog({
                   placeholder="填写学校名称"
                   aria-invalid={!!schoolError}
                   onChange={(e) =>
-                    list.update(item.id, { school: e.target.value })
+                    list.update(item.id, { school: e.currentTarget.value })
                   }
                 />
                 <FieldError>{schoolError}</FieldError>
@@ -92,7 +92,7 @@ export function EduDialog({
                   value={item.major}
                   placeholder="填写专业名称"
                   onChange={(e) =>
-                    list.update(item.id, { major: e.target.value })
+                    list.update(item.id, { major: e.currentTarget.value })
                   }
                 />
               </Field>
@@ -102,7 +102,7 @@ export function EduDialog({
                   value={item.gpa}
                   placeholder="3.5/4.0"
                   onChange={(e) =>
-                    list.update(item.id, { gpa: e.target.value })
+                    list.update(item.id, { gpa: e.currentTarget.value })
                   }
                 />
               </Field>
@@ -112,7 +112,7 @@ export function EduDialog({
                   value={item.rank}
                   placeholder="前 30%"
                   onChange={(e) =>
-                    list.update(item.id, { rank: e.target.value })
+                    list.update(item.id, { rank: e.currentTarget.value })
                   }
                 />
               </Field>

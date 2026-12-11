@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSignal } from "@preact/signals";
 import { ChevronDownIcon } from "lucide-react";
 import { cn } from "cn";
 
@@ -35,14 +35,14 @@ export function ModuleRow({
   onToggleModule,
   onToggleItem,
 }: ModuleRowProps) {
-  const [expanded, setExpanded] = useState(false);
+  const expanded = useSignal(false);
   const entries = meta.entries?.(data) ?? [];
   const hidden = isModuleHidden(data, meta.kind);
   const expandable = entries.length > 0;
-  const open = expanded && expandable;
+  const open = expanded.value && expandable;
 
   return (
-    <Collapsible open={open} onOpenChange={setExpanded}>
+    <Collapsible open={open} onOpenChange={(next) => (expanded.value = next)}>
       <Item
         size="xs"
         className={cn(
