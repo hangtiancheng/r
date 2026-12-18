@@ -1,6 +1,7 @@
 import type { Options as CanvasOptions } from "html2canvas";
 
 import type { ResumeDoc } from "@/lib/types";
+import { createPaperWatermark } from "@/lib/watermark";
 
 const PDF_MARGIN_MM = 3;
 const PDF_CONTENT_WIDTH_MM = 210 - PDF_MARGIN_MM * 2;
@@ -118,7 +119,8 @@ function trimPageAtWhitespace(canvas: HTMLCanvasElement, scale: number) {
     let blank = true;
     for (let column = 0; column < canvas.width; column++) {
       const pixel = (row * canvas.width + column) * 4;
-      if (data[pixel] < 245 || data[pixel + 1] < 245 || data[pixel + 2] < 245) {
+      // The 8% signature on white is still whitespace for page breaks.
+      if (data[pixel] < 230 || data[pixel + 1] < 230 || data[pixel + 2] < 230) {
         blank = false;
         break;
       }
@@ -159,10 +161,13 @@ export async function exportPaperToPdf(
   document.body.appendChild(holder);
 
   try {
+    // An export can start before the signature image has finished loading.
+    const layer = clone.querySelector<HTMLElement>("[data-watermark]");
     const [{ default: html2canvas }, { jsPDF }] = await Promise.all([
       import("html2canvas"),
       import("jspdf"),
       document.fonts.ready,
+      layer && !layer.firstChild && createPaperWatermark(layer).create(),
       ...Array.from(clone.querySelectorAll("img"), (image) =>
         image.decode().catch(() => undefined),
       ),

@@ -12,11 +12,11 @@ export function ToolButton({ icon, label, ...props }: ToolButtonProps) {
     <Button
       variant="ghost"
       size="sm"
-      className="text-muted-foreground hover:text-primary text-xs font-normal"
+      className="text-xs font-normal text-muted-foreground hover:text-primary max-sm:size-7 max-sm:px-0!"
       {...props}
     >
       {icon}
-      {label}
+      <span className="max-sm:sr-only">{label}</span>
     </Button>
   );
 }

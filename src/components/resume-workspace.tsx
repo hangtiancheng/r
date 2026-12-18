@@ -1,4 +1,4 @@
-import { useRef } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 
 import { EditDialogs } from "@/components/dialogs/edit-dialogs";
 import { ModulePanel } from "@/components/modules/module-panel";
@@ -46,6 +46,23 @@ export function ResumeWorkspace() {
     cancelEdit,
     saveEdit,
   } = useResumeDoc();
+  const [showSignature, setShowSignature] = useState(() => {
+    try {
+      return localStorage.getItem("resume-watermark") !== "blind";
+    } catch {
+      return true;
+    }
+  });
+
+  function changeWatermark(visible: boolean) {
+    setShowSignature(visible);
+    try {
+      localStorage.setItem("resume-watermark", visible ? "signature" : "blind");
+    } catch {
+      // The preference still applies when storage is unavailable.
+    }
+  }
+
   const paperRef = useRef<HTMLDivElement>(null);
   const { exporting, exportPdf, downloadJson, copyJson } = useResumeExport(
     resumeData,
@@ -112,6 +129,8 @@ export function ResumeWorkspace() {
               ) : (
                 <ViewToolbar
                   title={data.title}
+                  showSignature={showSignature}
+                  onWatermarkChange={changeWatermark}
                   exporting={exporting}
                   onEdit={startEdit}
                   onExportPdf={() => void exportPdf()}
@@ -124,6 +143,7 @@ export function ResumeWorkspace() {
             </div>
             <ResumePaper
               paperRef={paperRef}
+              showSignature={showSignature}
               data={data}
               editing={!!draft}
               onOpen={setDialog}

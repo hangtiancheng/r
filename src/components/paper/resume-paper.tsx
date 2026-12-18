@@ -4,6 +4,7 @@ import { BaseInfoSection } from "@/components/paper/base-info-section";
 import { CustomModuleSection } from "@/components/paper/custom-module-section";
 import { EduSection } from "@/components/paper/edu-section";
 import { HonorSection } from "@/components/paper/honor-section";
+import { PaperWatermark } from "@/components/paper/paper-watermark";
 import { ProjectSection } from "@/components/paper/project-section";
 import { WorkSection } from "@/components/paper/work-section";
 import { isModuleHidden, orderedModuleTargets, targetKey } from "@/lib/modules";
@@ -11,6 +12,7 @@ import type { ModuleKind, ModuleTarget, ResumeDoc } from "@/lib/types";
 
 export interface ResumePaperProps {
   data: ResumeDoc;
+  showSignature: boolean;
   editing: boolean;
   onOpen: (target: ModuleTarget) => void;
   paperRef?: Ref<HTMLDivElement>;
@@ -18,13 +20,17 @@ export interface ResumePaperProps {
 
 export function ResumePaper({
   data,
+  showSignature,
   editing,
   onOpen,
   paperRef,
 }: ResumePaperProps) {
   const hidden = (kind: ModuleKind) => isModuleHidden(data, kind);
   return (
-    <div ref={paperRef} className="px-4 py-3.5 text-sm md:px-5 md:py-4 print:p-0">
+    <div
+      ref={paperRef}
+      className="relative isolate bg-card px-4 py-3.5 text-sm md:px-5 md:py-4 print:p-0"
+    >
       {orderedModuleTargets(data).map((target) => {
         const key = targetKey(target);
         if ("customId" in target) {
@@ -56,6 +62,7 @@ export function ResumePaper({
             return <HonorSection {...props} key={key} items={data.honors} />;
         }
       })}
+      <PaperWatermark showSignature={showSignature} />
     </div>
   );
 }
