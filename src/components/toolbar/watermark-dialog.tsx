@@ -3,7 +3,6 @@ import { useRef } from "preact/hooks";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -26,7 +25,7 @@ export function WatermarkDialog({ open, onOpenChange }: WatermarkDialogProps) {
       await revealWatermark(file, canvas);
       canvas.hidden = false;
     } catch {
-      toast.add({ title: "无法读取截图，请选择有效的图片", type: "error" });
+      toast.add({ title: "截图读取失败", type: "error" });
     }
   }
 
@@ -35,14 +34,10 @@ export function WatermarkDialog({ open, onOpenChange }: WatermarkDialogProps) {
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>查看截图暗水印</DialogTitle>
-          <DialogDescription>
-            选择简历区域的原始 PNG
-            截图。图片仅在本机处理，压缩或缩放可能导致暗水印丢失。
-          </DialogDescription>
         </DialogHeader>
         <Input
           type="file"
-          aria-label="选择简历截图"
+          aria-label="选择截图"
           accept="image/png,image/jpeg,image/webp"
           onChange={(event) => {
             const file = event.currentTarget.files?.[0];
@@ -53,7 +48,7 @@ export function WatermarkDialog({ open, onOpenChange }: WatermarkDialogProps) {
           <canvas
             ref={preview}
             hidden
-            aria-label="暗水印显影结果"
+            aria-label="暗水印显影"
             className="mx-auto max-w-full"
           />
         </div>

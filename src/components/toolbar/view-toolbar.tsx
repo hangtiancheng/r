@@ -127,7 +127,7 @@ export function ViewToolbar({
             onClick={() => (resetOpen.value = true)}
           >
             <RotateCcwIcon data-icon="inline-start" />
-            恢复默认简历
+            重置默认简历
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
