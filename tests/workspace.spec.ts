@@ -1,0 +1,196 @@
+import { readFile } from "node:fs/promises";
+import { test, expect, type Page } from "@playwright/test";
+import seed from "../src/data/default-resume.json" with { type: "json" };
+
+const button = (page: Page, name: string) =>
+  page.getByRole("button", { name, exact: true });
+async function openModule(page: Page, name: string) {
+  await button(page, "Sections").tap();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name, exact: true })
+    .click();
+  return page.locator('[data-slot="dialog-content"]');
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("./");
+  await expect(button(page, "Edit")).toBeVisible();
+});
+
+test("English controls preserve Chinese resume values and headings", async ({
+  page,
+}) => {
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  const paper = page.locator('[lang="zh-CN"]');
+  await expect(paper.getByText("教育经历", { exact: true })).toBeVisible();
+  await button(page, "Edit").tap();
+  const dialog = await openModule(page, "Personal details");
+  await expect(
+    dialog.getByRole("button", { name: "Male", exact: true }),
+  ).toBeVisible();
+  await expect(
+    dialog
+      .getByRole("combobox", { name: "Highest degree" })
+      .locator('[data-slot="select-value"]'),
+  ).toHaveText("Master’s");
+  await expect(
+    dialog.getByRole("button", { name: "Choose birth month" }),
+  ).toHaveText(
+    new Intl.DateTimeFormat("en-US", {
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(seed.base.birth + "-01")),
+  );
+  await dialog.getByRole("button", { name: "Female" }).click();
+  await button(page, "Apply").click();
+  await expect(paper.getByText("女", { exact: true })).toBeVisible();
+  const download = page.waitForEvent("download");
+  await button(page, "Download draft JSON").click();
+  const draft = JSON.parse(
+    await readFile(await (await download).path(), "utf8"),
+  );
+  expect(draft.base).toEqual({ ...seed.base, gender: "女" });
+});
+
+test("All sections are accessible in portrait and landscape and Cancel discards edits", async ({
+  page,
+}) => {
+  await button(page, "Edit").tap();
+  for (const [width, height] of [
+    [320, 568],
+    [667, 320],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const name of [
+      "Personal details",
+      "Education",
+      "Work experience",
+      "Projects",
+      "Awards",
+      ...seed.customModules.map((m) => m.name),
+    ]) {
+      const dialog = await openModule(page, name);
+      await expect(
+        dialog.getByRole("button", { name: "Apply" }),
+      ).toBeInViewport({ ratio: 1 });
+      await expect(dialog).toBeInViewport({ ratio: 0.99 });
+      if (name === "Personal details") {
+        await page.locator("#base-name").fill("Temporary name");
+        await page.getByLabel("Choose birth month", { exact: true }).click();
+        await button(page, "Clear month").click();
+      }
+      await dialog.getByRole("button", { name: "Cancel" }).click();
+      await expect(page.locator("section h1").first()).toHaveText(
+        seed.base.name,
+      );
+    }
+  }
+  await button(page, "Save").click();
+  await expect(button(page, "Edit")).toBeVisible();
+});
+
+test("Saved changes survive reload and conflicting drafts remain available", async ({
+  page,
+  context,
+}) => {
+  const other = await context.newPage();
+  await other.goto("./");
+  await button(other, "Edit").click();
+  await other.getByLabel("Resume title").fill("Backup");
+  await button(page, "Edit").click();
+  const dialog = await openModule(page, "Personal details");
+  await page.locator("#base-name").fill("Saved");
+  await dialog.getByRole("button", { name: "Apply" }).click();
+  await button(page, "Save").click();
+  await expect(button(page, "Edit")).toBeVisible();
+  await page.reload();
+  await expect(page.locator("section h1").first()).toHaveText("Saved");
+  await button(other, "Save").click();
+  await expect(other.getByText("Save failed", { exact: true })).toBeVisible();
+  const download = other.waitForEvent("download");
+  await button(other, "Download draft JSON").click();
+  expect(
+    JSON.parse(await readFile(await (await download).path(), "utf8")).title,
+  ).toBe("Backup");
+});
+
+test("Validate imports, wrap long text, export a PDF in dark mode, and reset", async ({
+  page,
+}) => {
+  const upload = (doc: unknown) =>
+    page.locator('input[accept*="json"]').setInputFiles({
+      name: "test.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(doc)),
+    });
+  await upload({ title: "x" });
+  await expect(page.getByText("Import failed", { exact: true })).toBeVisible();
+  await expect(page.locator("section h1").first()).toHaveText(seed.base.name);
+  const doc = structuredClone(seed);
+  doc.base.name = "Imported";
+  doc.base.email = "x".repeat(150) + "@example.org";
+  doc.edu[0].school = "A".repeat(130);
+  doc.customModules[0].content =
+    "[link](https://example.org/)\n\n" + "- long content\n".repeat(145);
+  page.once("dialog", (dialog) => dialog.accept());
+  await upload(doc);
+  await expect(page.locator("section h1").first()).toHaveText("Imported");
+  for (const width of [1440, 768, 640, 375, 320]) {
+    await page.setViewportSize({ width, height: 600 });
+    expect(
+      await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <= innerWidth &&
+          [...document.querySelectorAll("section")].every(
+            (el) => el.scrollWidth <= el.clientWidth + 1,
+          ),
+      ),
+    ).toBe(true);
+  }
+  await page.getByRole("switch", { name: "Watermark" }).click();
+  await page.emulateMedia({ colorScheme: "dark" });
+  const download = page.waitForEvent("download");
+  await button(page, "Export").click();
+  const pdf = await readFile(await (await download).path(), "latin1");
+  expect(pdf.startsWith("%PDF-")).toBe(true);
+  expect(pdf.match(/\/Type\s*\/Page\b/g)?.length).toBeGreaterThan(1);
+  expect(pdf).toContain("https://example.org/");
+  await button(page, "More").click();
+  await page.getByText("Reset to default").click();
+  await button(page, "Reset").click();
+  await expect(page.locator("section h1").first()).toHaveText(seed.base.name);
+});
+
+test("Hide, restore, and delete a custom section with CJK Markdown", async ({
+  page,
+}) => {
+  await button(page, "Edit").click();
+  await button(page, "Sections").click();
+  await button(page, "Add custom section").click();
+  await button(page, "Apply").click();
+  await expect(page.getByText("Enter a section name.")).toBeVisible();
+  await page.getByLabel("Section name").fill("测试模块");
+  await page.getByLabel("Section content").fill("**本地内容**");
+  await button(page, "Apply").click();
+  const content = page
+    .locator("section strong")
+    .filter({ hasText: "本地内容" });
+  await expect(content).toBeVisible();
+  await button(page, "Sections").click();
+  await page.getByRole("switch", { name: "Hide 测试模块" }).click();
+  await expect(content).toHaveCount(0);
+  await page.getByRole("switch", { name: "Show 测试模块" }).click();
+  await button(page, "Close").click();
+  await button(page, "Save").click();
+  await expect(button(page, "Edit")).toBeVisible();
+  await page.reload();
+  await expect(content).toBeVisible();
+  await button(page, "Edit").click();
+  await openModule(page, "测试模块");
+  await button(page, "Delete section").click();
+  await expect(content).toHaveCount(0);
+  await button(page, "Save").click();
+  await expect(button(page, "Edit")).toBeVisible();
+});

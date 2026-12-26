@@ -1,0 +1,167 @@
+{
+  "id": 1,
+  "title": "Agent-全栈工程师-杭天铖",
+  "base": {
+    "name": "杭天铖",
+    "gender": "男",
+    "birth": "2002-02",
+    "birthDisplay": "age",
+    "freshGraduate": true,
+    "workStart": "",
+    "tel": "15395377789",
+    "email": "161043261@qq.com",
+    "hometown": "安徽省芜湖市",
+    "location": "江苏省南京市",
+    "degree": "硕士"
+  },
+  "edu": [
+    {
+      "id": "edu-njupt",
+      "start": "2024-09",
+      "end": "2027-06",
+      "ongoing": false,
+      "school": "南京邮电大学",
+      "major": "计算机技术",
+      "degree": "硕士",
+      "gpa": "",
+      "rank": ""
+    },
+    {
+      "id": "edu-xidian",
+      "start": "2019-09",
+      "end": "2023-06",
+      "ongoing": false,
+      "school": "西安电子科技大学",
+      "major": "微电子科学与工程",
+      "degree": "本科",
+      "gpa": "",
+      "rank": ""
+    }
+  ],
+  "works": [
+    {
+      "id": "work-alibaba",
+      "start": "2026-05",
+      "end": "",
+      "ongoing": true,
+      "company": "阿里巴巴",
+      "department": "阿里妈妈·广告技术部",
+      "position": "全栈开发",
+      "details": [
+        {
+          "id": "work-alibaba-1",
+          "title": "阿里妈妈经营托管 Agent",
+          "content": "- 为降低商家经营客服团队和讲师团队的人力成本, 上线经营托管 agent, 以确定性 workflow 加 agent 混合架构为核心, 支持 RAG 知识问答, 多工具调用和数据飞轮持续迭代\n个人职责:\n- 使用确定性 workflow 编排指代消解、query 扩写、意图识别与分流、RAG + BM25 混合检索双路召回、经营托管 agent 生成前的置信度校验和经营托管 agent loop, 数据飞轮持续迭代提高系统可用性, 已在淘宝商家端落地\n- workflow 加 agent 混合架构: 使用 langgraph4j 编排 9 类意图到 5 个出口的分流状态机, 知识检索、查询订单/政策等必经步骤使用 workflow 调度, agent 负责证据足够后的判断与回答, 从架构上排除模型跳过必经步骤导致的错误承诺\n- 幻觉治理: 基于三信号加权的置信度打分, 经营托管 agent 生成前先判断证据是否足够, 如果不够则先追问, 追问后仍然澄清失败则转人工, 避免回答错误导致纠纷, 实测误放率 0%、误拦率 17%\n- RAG + BM25 混合检索双路召回, 并通过 RRF 粗排与 reranker 精排, 500 题五桶评估数据集的 400 道可回答题上将 recall@5 提升到 98%、答案覆盖率 97%, 人工逐条核验通过的幻觉率 0.7%\n- 为提高经营托管 agent 用户渗透率, 负责接入 A2UI 能力, 提高 LLM A2UI json 部分场景下的生成速率和准确率, 服务端支持失败重试、客户端支持失败降级\n- 参与前端 webpack/vite 模块联邦接入, 修复开源 module-federation/vite workspace 包通过 exports 同时提供 cjs/esm 入口时崩溃问题 (pull/860)\n"
+        }
+      ]
+    },
+    {
+      "id": "work-tencent",
+      "start": "2025-10",
+      "end": "2026-02",
+      "ongoing": false,
+      "company": "腾讯",
+      "department": "IEG 互动娱乐事业群·基础技术产品部",
+      "position": "全栈开发",
+      "details": [
+        {
+          "id": "work-tencent-1",
+          "title": "腾讯 TcaplusDB NoSQL 数据库管理端",
+          "content": "- 多场景池化: 设计通用资源池, 同时池化 TCP 长连接, 私有数据表解析的进程池和对象池; NoSQL 管理端与数据库的 TCP 长连接池覆盖建立连接/身份认证超时, 请求超时, 对端主动关闭与连接静默断开等多类异常, 支持资源归还前校验; 私有数据表解析场景使用进程池隔离 C++ .so, 避免 native 崩溃与堆外泄露影响 Node 主进程, 使用对象池复用解析上下文, 固定属性初始化顺序与对象 schema 以共享 V8 隐藏类, 降低堆内存分配与 GC 压力\n- Native 内存与 GC 治理: 针对 V8 堆内存稳定, RSS 持续增长的堆外泄露事故, 使用 Valgrind Memcheck 定位 ffi-napi 调用 C++ .so 的 native 内存分配, 定位 protobuf message 未释放路径并补充 destroy NAPI 调用; 修复后以 RSS 与 heapUsed 曲线确认修复\n- 前端监控建设和监控 SDK 体积治理: 负责前端监控的 JSError 采集和故障现场还原, 基于 rrweb 增量录制和定长环形缓冲区保留错误前 5 秒的 DOM 与交互事件, 配合滑动窗口、gzip 压缩与触发式上报; 支持 sourcemap 和  componentStack 双路反解、fingerprint 聚合与告警, 将线上压缩堆栈还原到源码 file:line:col; 将录屏, 白屏检测等非核心能力拆为插件和子路径入口, 运行时按需动态导入; 通过多入口 + ESM 输出保证 tree-shaking 生效\n- JSError 自动修复 Harness: 建设从错误上报到 MR 的自动修复链路, 将反解后的堆栈、componentStack、用户行为与录屏等上下文组装为修复任务, 提交给 Agent 完成错误定位/修复/验证流水线, 自动推送分支并创建包含错误归因与修复验证的 MR\n- React 类组件迁移: 负责 app/集群/备用集群/数据库/表五类公共选择器从类组件迁移到函数组件, 沉淀生命周期到 hooks 的映射与 state 拆分规范, 使用 TDD 和 Agent 批量迁移\n- 请求竞态, 渲染优化与 SWR 数据预加载: 对于级联切换场景下接口响应乱序导致的数据竞争问题, 使用请求序号校验最新响应, 使用 AbortController 取消在途请求, 通过模块级缓存, in-flight 去重与 React 性能优化 hooks 将多区域重复请求合并为一次, 减少无效的重复渲染; 对于低频变化、首屏强依赖的公共选择器数据, 落地 SWR 方案: 在 HTML 解析阶段内联预加载脚本, 使得数据请求与 bundle 下载并行; 使用全局 Map 同时持有 in-flight Promise 与 result, 实现跨组件请求去重、缓存命中即返回与后台静默 revalidate"
+        }
+      ]
+    },
+    {
+      "id": "work-bytedance",
+      "start": "2025-06",
+      "end": "2025-09",
+      "ongoing": false,
+      "company": "字节跳动",
+      "department": "产品研发与工程架构·TikTok Performance",
+      "position": "全栈开发",
+      "details": [
+        {
+          "id": "work-bytedance-1",
+          "title": "TikTok Performance",
+          "content": "- 性能数据采集: 通过插桩和抓栈两种方式采集性能数据, 定位慢函数; 编译期/运行时插桩记录函数调用的起止时间, 采样式 Profiling 按固定频率抓取 JS 调用栈; 兼顾已知瓶颈的精确定位与海量设备的低开销热点发现\n- 数据链路: 使用 Kafka 承接数据上报洪峰、解耦生产与消费, 按读写模式将数据分发到 Hive 全量离线数仓, ClickHouse 在线聚合, MySQL 关系型数据, Redis 热点数据缓存\n- ClickHouse 优化: AggregatingMergeTree 预聚合, 批量写入控制 part 数量, 结合 Redis 与进程内 LRU 组成多级缓存承接性能数据查询\n- 前端为性能数据长列表实现不定高虚拟滚动, 使用预估高度撑起总高度, 前缀和加二分查找定位可视区间, ResizeObserver 实测回写修正高度缓存, 配合 passive 事件监听、rAF 节流与上下缓冲区消除快速滚动白屏; 沉淀可复用的性能优化 hooks\n- 修复开源 coze-dev/coze-js: Android 环境 User-Agent 缺失导致 TypeError (pull/257)"
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj-yukino-code",
+      "start": "2026-02",
+      "end": "",
+      "ongoing": true,
+      "name": "Coding Agent",
+      "duty": "全栈开发",
+      "repo": "https://github.com/hangtiancheng/yukino-code",
+      "content": "- 5 层架构, 支持多 LLM 协议 (OpenAI Chat Completions/OpenAI Response/Anthropic Messages)、多 LLM providers\n- 支持 Slash Commands、Skills、Hooks\n- 支持 MCP 工具延迟加载\n- 通过动态指令注入等手段, 尽可能命中 Prompt Cache 前缀缓存, 缓存命中率实测 >90% (不同场景下数值不同)\n- 权限系统: 权限模式、权限规则配置文件、路径沙箱、OS 级沙箱、Human-in-the-Loop\n- 两层上下文压缩, 基于自动上下文压缩、subagent 实现长期 loop 的 Goal 模式\n- 支持 Auto-Dream 自动记忆提取、定期记忆整理\n- 支持预定义的 subagent (Definition-based) 和 fork 的 subagent (Fork-based), subagent 支持前台同步和后台异步\n- 支持 Worktree 文件隔离; 支持 Agent Team, 通过文件邮箱、p2p/broadcast 实现主 agent 编排、teammates 通信和合作\n- 支持多模态消息 (例如图片)、对于图片, 支持二进制格式嗅探和图片压缩\n- 使用 SWE-bench-Live 数据集进行自动化评测, 通过真实使用和自动化评测持续优化"
+    },
+    {
+      "id": "proj-yukino-sentry",
+      "start": "2025-04",
+      "end": "2025-12",
+      "ongoing": false,
+      "name": "前端监控/埋点",
+      "duty": "前端开发",
+      "repo": "https://github.com/hangtiancheng/yukino-sentry",
+      "content": "- 框架无关的前端监控 SDK, 发布订阅架构, core 模块 (事件总线、生命周期、数据上报) 和 plugin 子模块 (性能采集、屏幕录制) 解耦\n- 支持错误捕获、性能指标采集、故障现场重放\n- 错误捕获覆盖: 资源加载错误、JSError、未捕获的 Promise 错误、xhr 和 fetch 请求错误等, 支持错误去重和 LRU 上报队列\n- 监听 hashchange 和 history 导航, 支持声明式属性埋点 trace 交互事件\n- 白屏检测使用关键点采样算法, 支持注册根标签列表\n- 性能采集插件计算 LCP/FCP/CLS/INP/TTFB 等指标, 使用 MutationObserver + rAF 计算 FSP 首屏渲染时间、检测 longtask 长任务\n- 使用 rrweb 屏幕录制, gzip 压缩后上报以重放故障现场\n- 数据上报使用 3 级降级: navigator.sendBeacon、Image beacon (可选)、fetch keepalive, 离线使用 localStorage, 网络恢复自动 flush 上报队列\n- 提供 React16+/Vue3+ 框架集成",
+      "hidden": true
+    },
+    {
+      "id": "proj-wanproxy",
+      "start": "2024-09",
+      "end": "2025-05",
+      "ongoing": false,
+      "name": "面向 WAN 的传输优化代理",
+      "duty": "后端开发",
+      "repo": "南京邮电大学数据中心网络·校企合作项目",
+      "content": "- 使用 Go 实现 WANProxy 广域网传输优化代理, 构建双端 TCP 代理链路; 发送侧先 XCodec 去重再 zlib 压缩, 接受侧逆序还原; 减少重复数据的跨 WAN 传输\n- XCodec 流式去重: 基于 2KB 滑动窗口与滚动哈希识别重复分段, 使用 64 位哈希引用替换重复分段; 命中后校验分段内容, 以避免哈希冲突导致错误去重; 结合内存 LRU 与 XCDFS 磁盘二级缓存, 实现跨连接或重连后的历史分段复用, 减少 ASK/LEARN 控制帧往返\n- 设计 XCodec 双向会话协议: 通过 ASK/LEARN 按需请求缺失分段; 通过 ADVANCE 实现在途窗口背压; 通过 EOS/EOS_ACK 配合 TCP 半关闭完成双向收尾, 避免尾部数据截断\n- 将网络数据读取、控制帧发送、业务数据转发拆分为独立 goroutine, 通过有界队列缓冲读写速度差异, 避免下游业务慢写阻塞 XCodec 协议交互; 业务数据转发成功后确认消费, 使得上游发送速度随下游业务消费能力调整, 防止数据积压, 循环等待导致死锁\n- 构建双端代理端到端测试与 A/B 实验, 结合 SHA-256 完整性校验、冷热缓存控制, 验证传输正确性与带宽节省效果"
+    }
+  ],
+  "honors": [
+    {
+      "id": "honor-xidian",
+      "name": "西安电子科技大学·大二·三等奖学金",
+      "issuer": "",
+      "date": "2020-11"
+    },
+    {
+      "id": "honor-njupt-1",
+      "name": "南京邮电大学·研一·三等奖学金",
+      "issuer": "",
+      "date": "2024-11"
+    },
+    {
+      "id": "honor-njupt-2",
+      "name": "南京邮电大学·研二·三等奖学金",
+      "issuer": "",
+      "date": "2025-11"
+    },
+    {
+      "id": "honor-njupt-3",
+      "name": "南京邮电大学·研三·三等奖学金",
+      "issuer": "",
+      "date": "2026-11"
+    }
+  ],
+  "customModules": [
+    {
+      "id": "custom-skills",
+      "name": "个人技能",
+      "content": "- 熟悉数据结构, 计算机网络, 操作系统; 熟悉 Go, TypeScript 编程语言\n- 后端: 熟悉 Go, MySQL, Redis, 了解分布式系统设计与开发\n- 前端: 熟悉 TypeScript, React, Vue, Next.js, 了解前端工程化、性能优化\n- Agent 开发: 了解 Claude Code 实现, 了解 Agent 开发的 SSE 流式输出、ReAct 和 Agent Loop、System Prompt、工具调用、权限和沙箱、会话持久化、上下文压缩、指令文件、自动记忆和记忆整理、MCP、Slash Command、Skill、Hook、Worktree、Subagent、Agent Team; 拥有 Agent 开发经验和热情"
+    }
+  ],
+  "moduleOrder": [
+    "kind:base",
+    "kind:edu",
+    "kind:work",
+    "kind:project",
+    "kind:honor",
+    "custom:custom-skills"
+  ],
+  "hiddenModules": ["honor"],
+  "updatedAt": 1793705222322
+}
