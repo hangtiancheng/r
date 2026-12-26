@@ -8,7 +8,13 @@ import { DEFAULT_RESUME } from "@/lib/default-resume";
 import { db, initResume, saveResume, RevisionConflict } from "@/lib/db";
 import { parseResumeJson } from "@/lib/import";
 import { validateResume } from "@/lib/validation";
-import { orderedModuleTargets, targetKey } from "@/lib/modules";
+import {
+  moduleName,
+  setModuleName,
+  MODULES,
+  orderedModuleTargets,
+  targetKey,
+} from "@/lib/modules";
 import { entryListActions } from "@/lib/entry-list";
 import { newWorkItem } from "@/lib/factories";
 import { buildTags, formatRange } from "@/lib/format";
@@ -32,6 +38,7 @@ test("Reject truncated JSON, missing fields, extra properties, and incorrect typ
   for (const raw of ["{", "null", "[]", '{"title":"oops"}', '{"base":{}}'])
     assert.throws(() => parseResumeJson(raw));
   const doc = fresh();
+  delete doc.moduleNames;
   for (const key of Object.keys(doc))
     assert.throws(() =>
       parseResumeJson(JSON.stringify({ ...doc, [key]: undefined })),
@@ -137,4 +144,35 @@ test("Concurrent initialization and writes preserve one resume and reject stale 
     RevisionConflict,
   );
   db.close();
+});
+
+test("Built-in names use the panel defaults and survive a JSON round trip without changing identity", () => {
+  const doc = fresh();
+  delete doc.moduleNames;
+  const order = orderedModuleTargets(doc);
+  for (const { kind, label } of MODULES) {
+    assert.equal(moduleName(doc, kind), label);
+    setModuleName(doc, kind, "  教育经历  ");
+    const restored = parseResumeJson(JSON.stringify(doc));
+    assert.equal(moduleName(restored, kind), "教育经历");
+    assert.deepEqual(orderedModuleTargets(restored), order);
+    assert.deepEqual(restored.hiddenModules, doc.hiddenModules);
+    setModuleName(doc, kind, label);
+    assert.equal(moduleName(doc, kind), label);
+    assert.equal(doc.moduleNames, undefined);
+  }
+});
+
+test("Imports reject invalid built-in section names and unknown keys", () => {
+  for (const moduleNames of [
+    null,
+    [],
+    { other: "Name" },
+    { edu: "  " },
+    { base: 12 },
+    { work: "line\nbreak" },
+  ])
+    assert.throws(() =>
+      parseResumeJson(JSON.stringify({ ...fresh(), moduleNames })),
+    );
 });

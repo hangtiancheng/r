@@ -1,6 +1,11 @@
 import { Ajv2020 } from "ajv/dist/2020.js";
 import schema from "@/data/resume.schema.json";
-import { orderedModuleTargets, targetKey } from "@/lib/modules";
+import {
+  MODULES,
+  orderedModuleTargets,
+  setModuleName,
+  targetKey,
+} from "@/lib/modules";
 import type { ResumeDoc } from "@/lib/types";
 
 const check = new Ajv2020({ ownProperties: true }).compile<ResumeDoc>(schema);
@@ -41,7 +46,7 @@ export function normalizeResume(value: unknown): ResumeDoc {
     moduleOrder.some((key, i) => key !== value.moduleOrder[i])
   )
     throw new Error("Include every section exactly once in moduleOrder.");
-  return {
+  const doc: ResumeDoc = {
     id,
     title,
     base,
@@ -54,4 +59,9 @@ export function normalizeResume(value: unknown): ResumeDoc {
     moduleOrder,
     updatedAt,
   };
+  for (const { kind } of MODULES) {
+    const name = value.moduleNames?.[kind];
+    if (name) setModuleName(doc, kind, name);
+  }
+  return doc;
 }

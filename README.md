@@ -20,10 +20,11 @@ Open the URL printed by Vite, usually `http://localhost:5173/`. For a production
 ## Edit and save
 
 1. Select **Edit**. Tap a visible section on the page or open **Sections** to access every section, including hidden ones. On wide screens the section list appears on the right.
-2. Select **Apply** to update the draft. **Cancel** or Escape discards the changes in that dialog. Custom sections need a name and appear on the page once they have content.
-3. Drag a handle to reorder sections. With a keyboard, focus the handle, press Space, move with the arrow keys, and press Space again. Use switches to hide sections or individual entries. Hidden content remains in backups and still goes through validation.
-4. Select **Save** to write the draft to IndexedDB. Leaving the editor discards unsaved changes. Use **Download draft JSON** to keep a copy before leaving.
-5. Open **More** to copy, download, import, or reset the resume. Import and reset replace the whole saved document. Download a backup first.
+2. Edit **Section name** to rename a section in the list, on the page, and in exported PDFs. **Use default** restores the built-in English label. The bundled resume supplies Chinese headings. Personal details only shows a separate heading when you give it a custom name.
+3. Select **Apply** to update the draft. **Cancel** or Escape discards the changes in that dialog. Custom sections need a name and appear on the page once they have content.
+4. Drag a handle to reorder sections. With a keyboard, focus the handle, press Space, move with the arrow keys, and press Space again. Use switches to hide sections or individual entries. Hidden content remains in backups and still goes through validation.
+5. Select **Save** to write the draft to IndexedDB. Leaving the editor discards unsaved changes. Use **Download draft JSON** to keep a copy before leaving.
+6. Open **More** to copy, download, import, or reset the resume. Import and reset replace the whole saved document. Download a backup first.
 
 Work details, projects, and custom sections support Markdown lists, emphasis, code, tables, and links. The preview ignores raw HTML and displays image descriptions without fetching external images.
 

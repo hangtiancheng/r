@@ -79,6 +79,16 @@
       },
       "uniqueItems": true
     },
+    "moduleNames": {
+      "type": "object",
+      "description": "Optional display names keyed by built-in section ID. Omitted keys use the standard English labels.",
+      "propertyNames": { "$ref": "#/$defs/ModuleKind" },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "\\S",
+        "not": { "pattern": "[\\r\\n]" }
+      }
+    },
     "moduleOrder": {
       "type": "array",
       "description": "Exact permutation of all kind:<ModuleKind> and custom:<id> keys. Checked by the application.",

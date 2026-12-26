@@ -83,6 +83,7 @@ export interface ResumeDoc {
   projects: ProjectItem[];
   honors: HonorItem[];
   customModules: CustomModule[];
+  moduleNames?: Partial<Record<ModuleKind, string>>;
   moduleOrder: string[];
   hiddenModules: ModuleKind[];
   updatedAt: number;

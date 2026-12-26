@@ -7,7 +7,12 @@ import { HonorSection } from "@/components/paper/honor-section";
 import { PaperWatermark } from "@/components/paper/paper-watermark";
 import { ProjectSection } from "@/components/paper/project-section";
 import { WorkSection } from "@/components/paper/work-section";
-import { isModuleHidden, orderedModuleTargets, targetKey } from "@/lib/modules";
+import {
+  isModuleHidden,
+  moduleName,
+  orderedModuleTargets,
+  targetKey,
+} from "@/lib/modules";
 import type { ModuleKind, ModuleTarget, ResumeDoc } from "@/lib/types";
 
 export interface ResumePaperProps {
@@ -47,10 +52,22 @@ export function ResumePaper({
             />
           );
         }
-        const props = { editing, onOpen, hidden: hidden(target.kind) };
+        const props = {
+          title: moduleName(data, target.kind),
+          editing,
+          onOpen,
+          hidden: hidden(target.kind),
+        };
         switch (target.kind) {
           case "base":
-            return <BaseInfoSection {...props} key={key} base={data.base} />;
+            return (
+              <BaseInfoSection
+                {...props}
+                title={data.moduleNames?.base ? props.title : undefined}
+                key={key}
+                base={data.base}
+              />
+            );
           case "edu":
             return <EduSection {...props} key={key} items={data.edu} />;
           case "work":

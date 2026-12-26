@@ -4,7 +4,10 @@ import { MarkdownField } from "@/components/controls/markdown-field";
 import { AddEntryButton } from "@/components/dialogs/add-entry-button";
 import { EntryCard } from "@/components/dialogs/entry-card";
 import { EntryEmpty } from "@/components/dialogs/entry-empty";
-import { ModuleDialog } from "@/components/dialogs/module-dialog";
+import {
+  ModuleDialog,
+  type BuiltinDialogProps,
+} from "@/components/dialogs/module-dialog";
 import {
   Field,
   FieldError,
@@ -17,31 +20,21 @@ import { newProjectItem } from "@/lib/factories";
 import type { ProjectItem } from "@/lib/types";
 import { issueFor, type ValidationReport } from "@/lib/validation";
 
-export interface ProjectDialogProps {
-  onConfirm: () => void;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+export interface ProjectDialogProps extends BuiltinDialogProps {
   items: ProjectItem[];
   onChange: (items: ProjectItem[]) => void;
   report: ValidationReport;
 }
 
 export function ProjectDialog({
-  onConfirm,
-  open,
-  onOpenChange,
   items,
   onChange,
   report,
+  ...dialog
 }: ProjectDialogProps) {
   const list = entryListActions(items, onChange);
   return (
-    <ModuleDialog
-      onConfirm={onConfirm}
-      open={open}
-      onOpenChange={onOpenChange}
-      title="Projects"
-    >
+    <ModuleDialog {...dialog}>
       {items.length === 0 && (
         <EntryEmpty
           title="No projects yet"

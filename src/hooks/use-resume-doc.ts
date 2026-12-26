@@ -121,14 +121,17 @@ export function useResumeDoc() {
     setPendingModule((prev) => (prev ? { ...prev, ...patch } : prev));
   }, []);
 
-  const commitPendingModule = useCallback(() => {
-    if (!pendingModule) return;
-    patchDraft((d) => {
-      d.customModules = [...d.customModules, pendingModule];
-      d.moduleOrder.push(targetKey({ customId: pendingModule.id }));
-    });
-    setPendingModule(null);
-  }, [pendingModule, patchDraft]);
+  const commitPendingModule = useCallback(
+    (name: string) => {
+      if (!pendingModule) return;
+      patchDraft((d) => {
+        d.customModules = [...d.customModules, { ...pendingModule, name }];
+        d.moduleOrder.push(targetKey({ customId: pendingModule.id }));
+      });
+      setPendingModule(null);
+    },
+    [pendingModule, patchDraft],
+  );
 
   const discardPendingModule = useCallback(() => {
     setPendingModule(null);

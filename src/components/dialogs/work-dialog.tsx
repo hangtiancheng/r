@@ -3,7 +3,10 @@ import { DateRangeField } from "@/components/controls/date-range-field";
 import { AddEntryButton } from "@/components/dialogs/add-entry-button";
 import { EntryCard } from "@/components/dialogs/entry-card";
 import { EntryEmpty } from "@/components/dialogs/entry-empty";
-import { ModuleDialog } from "@/components/dialogs/module-dialog";
+import {
+  ModuleDialog,
+  type BuiltinDialogProps,
+} from "@/components/dialogs/module-dialog";
 import { WorkDetailsField } from "@/components/dialogs/work-details-field";
 import {
   Field,
@@ -17,31 +20,21 @@ import { newWorkItem } from "@/lib/factories";
 import type { WorkItem } from "@/lib/types";
 import { issueFor, type ValidationReport } from "@/lib/validation";
 
-export interface WorkDialogProps {
-  onConfirm: () => void;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+export interface WorkDialogProps extends BuiltinDialogProps {
   items: WorkItem[];
   onChange: (items: WorkItem[]) => void;
   report: ValidationReport;
 }
 
 export function WorkDialog({
-  onConfirm,
-  open,
-  onOpenChange,
   items,
   onChange,
   report,
+  ...dialog
 }: WorkDialogProps) {
   const list = entryListActions(items, onChange);
   return (
-    <ModuleDialog
-      onConfirm={onConfirm}
-      open={open}
-      onOpenChange={onOpenChange}
-      title="Work experience"
-    >
+    <ModuleDialog {...dialog}>
       {items.length === 0 && (
         <EntryEmpty
           title="No work experience yet"

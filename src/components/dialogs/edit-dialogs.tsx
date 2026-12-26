@@ -6,8 +6,18 @@ import { EduDialog } from "@/components/dialogs/edu-dialog";
 import { HonorDialog } from "@/components/dialogs/honor-dialog";
 import { ProjectDialog } from "@/components/dialogs/project-dialog";
 import { WorkDialog } from "@/components/dialogs/work-dialog";
-import { isSameTarget } from "@/lib/modules";
-import type { CustomModule, ModuleTarget, ResumeDoc } from "@/lib/types";
+import {
+  defaultModuleName,
+  moduleName,
+  setModuleName,
+  targetKey,
+} from "@/lib/modules";
+import type {
+  CustomModule,
+  ModuleKind,
+  ModuleTarget,
+  ResumeDoc,
+} from "@/lib/types";
 import { EMPTY_REPORT, validateResume } from "@/lib/validation";
 
 export interface EditDialogsProps {
@@ -18,14 +28,19 @@ export interface EditDialogsProps {
   patchDraft: (patch: (doc: ResumeDoc) => void) => void;
   pendingModule: CustomModule | null;
   onPatchPendingModule: (patch: Partial<CustomModule>) => void;
-  onCommitPendingModule: () => void;
+  onCommitPendingModule: (name: string) => void;
   onDiscardPendingModule: () => void;
   onRemoveCustomModule: (id: string) => void;
 }
 
 export function EditDialogs(props: EditDialogsProps) {
   if (!props.dialog && !props.pendingModule) return null;
-  return <DialogSession {...props} />;
+  return (
+    <DialogSession
+      key={props.dialog ? targetKey(props.dialog) : props.pendingModule?.id}
+      {...props}
+    />
+  );
 }
 
 function DialogSession({
@@ -52,52 +67,68 @@ function DialogSession({
     () => (showErrors ? validateResume(draft) : EMPTY_REPORT),
     [draft, showErrors],
   );
-  const bind = (target: ModuleTarget) => ({
-    onConfirm: () => {
-      commit((doc) => Object.assign(doc, draft));
+  const close = (open: boolean) => {
+    if (!open) setDialog(null);
+  };
+  const bind = (kind: ModuleKind) => ({
+    name: moduleName(draft, kind),
+    defaultName: defaultModuleName(kind),
+    onConfirm: (name: string) => {
+      commit((doc) => {
+        Object.assign(doc, draft);
+        setModuleName(doc, kind, name);
+      });
       setDialog(null);
     },
-    open: isSameTarget(dialog, target),
-    onOpenChange: (open: boolean) => setDialog(open ? target : null),
+    open: dialog !== null && "kind" in dialog && dialog.kind === kind,
+    onOpenChange: close,
   });
   const customId = dialog && "customId" in dialog ? dialog.customId : null;
   const customModule = draft.customModules.find((it) => it.id === customId);
   return (
     <>
       <BaseInfoDialog
-        {...bind({ kind: "base" })}
+        {...bind("base")}
         base={draft.base}
         onChange={(patch) => patchDraft((d) => Object.assign(d.base, patch))}
         report={report}
       />
       <EduDialog
-        {...bind({ kind: "edu" })}
+        {...bind("edu")}
         items={draft.edu}
         onChange={(items) => patchDraft((d) => (d.edu = items))}
         report={report}
       />
       <WorkDialog
-        {...bind({ kind: "work" })}
+        {...bind("work")}
         items={draft.works}
         onChange={(items) => patchDraft((d) => (d.works = items))}
         report={report}
       />
       <ProjectDialog
-        {...bind({ kind: "project" })}
+        {...bind("project")}
         items={draft.projects}
         onChange={(items) => patchDraft((d) => (d.projects = items))}
         report={report}
       />
       <HonorDialog
-        {...bind({ kind: "honor" })}
+        {...bind("honor")}
         items={draft.honors}
         onChange={(items) => patchDraft((d) => (d.honors = items))}
         report={report}
       />
       {customModule && (
         <CustomModuleDialog
-          {...bind({ customId: customModule.id })}
-          title={customModule.name.trim() || "Custom section"}
+          open
+          onOpenChange={close}
+          onConfirm={(name) => {
+            commit((doc) => {
+              doc.customModules = draft.customModules.map((item) =>
+                item.id === customModule.id ? { ...item, name } : item,
+              );
+            });
+            setDialog(null);
+          }}
           module={customModule}
           onChange={(patch) =>
             patchDraft((d) => {
@@ -111,7 +142,6 @@ function DialogSession({
             onRemoveCustomModule(customModule.id);
             setDialog(null);
           }}
-          report={report}
         />
       )}
       <CustomModuleDialog
@@ -123,7 +153,6 @@ function DialogSession({
         module={pendingModule ?? undefined}
         onChange={onPatchPendingModule}
         onConfirm={onCommitPendingModule}
-        report={EMPTY_REPORT}
       />
     </>
   );

@@ -30,6 +30,7 @@ function WorkEntry({ item }: { item: WorkItem }) {
 
 export interface WorkSectionProps {
   items: WorkItem[];
+  title: string;
   editing: boolean;
   onOpen: (target: ModuleTarget) => void;
   hidden?: boolean;
@@ -37,6 +38,7 @@ export interface WorkSectionProps {
 
 export function WorkSection({
   items,
+  title,
   editing,
   onOpen,
   hidden,
@@ -45,7 +47,7 @@ export function WorkSection({
   if (visible.length === 0) return null;
   return (
     <PaperSection
-      title="工作经历"
+      title={title}
       target={{ kind: "work" }}
       editing={editing}
       onOpen={onOpen}

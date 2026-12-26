@@ -40,6 +40,23 @@ export const MODULES: ModuleMeta[] = [
   },
 ];
 
+export function defaultModuleName(kind: ModuleKind): string {
+  return MODULES.find((module) => module.kind === kind)!.label;
+}
+
+export function moduleName(doc: ResumeDoc, kind: ModuleKind): string {
+  return doc.moduleNames?.[kind]?.trim() || defaultModuleName(kind);
+}
+
+export function setModuleName(doc: ResumeDoc, kind: ModuleKind, name: string) {
+  const trimmed = name.trim();
+  const names = { ...doc.moduleNames };
+  if (!trimmed || trimmed === defaultModuleName(kind)) delete names[kind];
+  else names[kind] = trimmed;
+  if (Object.keys(names).length) doc.moduleNames = names;
+  else delete doc.moduleNames;
+}
+
 export function isModuleHidden(doc: ResumeDoc, kind: ModuleKind): boolean {
   return (doc.hiddenModules ?? []).includes(kind);
 }

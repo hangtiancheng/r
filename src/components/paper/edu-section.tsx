@@ -12,6 +12,7 @@ interface EduField {
 
 export interface EduSectionProps {
   items: EduItem[];
+  title: string;
   editing: boolean;
   onOpen: (target: ModuleTarget) => void;
   hidden?: boolean;
@@ -19,6 +20,7 @@ export interface EduSectionProps {
 
 export function EduSection({
   items,
+  title,
   editing,
   onOpen,
   hidden,
@@ -43,7 +45,7 @@ export function EduSection({
 
   return (
     <PaperSection
-      title="教育经历"
+      title={title}
       target={{ kind: "edu" }}
       editing={editing}
       onOpen={onOpen}

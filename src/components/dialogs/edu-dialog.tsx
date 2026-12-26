@@ -4,7 +4,10 @@ import { OptionsSelect } from "@/components/controls/options-select";
 import { AddEntryButton } from "@/components/dialogs/add-entry-button";
 import { EntryCard } from "@/components/dialogs/entry-card";
 import { EntryEmpty } from "@/components/dialogs/entry-empty";
-import { ModuleDialog } from "@/components/dialogs/module-dialog";
+import {
+  ModuleDialog,
+  type BuiltinDialogProps,
+} from "@/components/dialogs/module-dialog";
 import {
   Field,
   FieldError,
@@ -18,31 +21,21 @@ import { DEGREES } from "@/lib/format";
 import type { EduItem } from "@/lib/types";
 import { issueFor, type ValidationReport } from "@/lib/validation";
 
-export interface EduDialogProps {
-  onConfirm: () => void;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+export interface EduDialogProps extends BuiltinDialogProps {
   items: EduItem[];
   onChange: (items: EduItem[]) => void;
   report: ValidationReport;
 }
 
 export function EduDialog({
-  onConfirm,
-  open,
-  onOpenChange,
   items,
   onChange,
   report,
+  ...dialog
 }: EduDialogProps) {
   const list = entryListActions(items, onChange);
   return (
-    <ModuleDialog
-      onConfirm={onConfirm}
-      open={open}
-      onOpenChange={onOpenChange}
-      title="Education"
-    >
+    <ModuleDialog {...dialog}>
       {items.length === 0 && (
         <EntryEmpty
           title="No education entries yet"

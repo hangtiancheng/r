@@ -9,6 +9,7 @@ import type { BaseInfo, ModuleTarget } from "@/lib/types";
 
 export interface BaseInfoSectionProps {
   base: BaseInfo;
+  title?: string;
   editing: boolean;
   onOpen: (target: ModuleTarget) => void;
   hidden?: boolean;
@@ -16,6 +17,7 @@ export interface BaseInfoSectionProps {
 
 export function BaseInfoSection({
   base,
+  title,
   editing,
   onOpen,
   hidden,
@@ -23,6 +25,7 @@ export function BaseInfoSection({
   const tags = buildTags(base);
   return (
     <PaperSection
+      title={title}
       target={{ kind: "base" }}
       editing={editing}
       onOpen={onOpen}

@@ -65,10 +65,7 @@ test("All sections are accessible in portrait and landscape and Cancel discards 
     await page.setViewportSize({ width, height });
     for (const name of [
       "Personal details",
-      "Education",
-      "Work experience",
-      "Projects",
-      "Awards",
+      ...Object.values(seed.moduleNames),
       ...seed.customModules.map((m) => m.name),
     ]) {
       const dialog = await openModule(page, name);
@@ -193,4 +190,65 @@ test("Hide, restore, and delete a custom section with CJK Markdown", async ({
   await expect(content).toHaveCount(0);
   await button(page, "Save").click();
   await expect(button(page, "Edit")).toBeVisible();
+});
+
+test("Rename an existing section, cancel edits, save, and restore its English default", async ({
+  page,
+}) => {
+  const heading = (name: string) =>
+    page.getByRole("heading", { name, exact: true, level: 2 });
+  await button(page, "Edit").click();
+  const dialog = await openModule(page, seed.moduleNames.edu);
+  const input = dialog.getByLabel("Section name");
+  await expect(input).toHaveValue(seed.moduleNames.edu);
+  await input.fill("   ");
+  await button(page, "Apply").click();
+  await expect(dialog.getByText("Enter a section name.")).toBeVisible();
+  await button(page, "Use default").click();
+  await expect(input).toHaveValue("Education");
+  await button(page, "Apply").click();
+  await expect(heading("Education")).toBeVisible();
+  await openModule(page, "Education");
+  await input.fill("  学习经历  ");
+  await button(page, "Apply").click();
+  await expect(heading("学习经历")).toBeVisible();
+  await openModule(page, "学习经历");
+  await input.fill("Discard this");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(heading("学习经历")).toBeVisible();
+  await button(page, "Save").click();
+  await expect(button(page, "Edit")).toBeVisible();
+  await page.reload();
+  await expect(heading("学习经历")).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await button(page, "Edit").click();
+  await expect(button(page, "学习经历")).toBeVisible();
+  await expect(
+    page.getByRole("switch", { name: "Hide 学习经历" }),
+  ).toBeVisible();
+  await button(page, "学习经历").click();
+  await button(page, "Use default").click();
+  await button(page, "Apply").click();
+  await expect(button(page, "Education")).toBeVisible();
+  await expect(heading("Education")).toBeVisible();
+});
+
+test("Personal details keeps the person's name and only shows an explicit heading", async ({
+  page,
+}) => {
+  const heading = page.locator("section h2").filter({ hasText: "Profile" });
+  await button(page, "Edit").click();
+  await openModule(page, "Personal details");
+  await page.getByLabel("Section name").fill("Profile");
+  await button(page, "Apply").click();
+  await expect(heading).toBeVisible();
+  await expect(page.locator("section h1").first()).toHaveText(seed.base.name);
+  await openModule(page, "Profile");
+  await button(page, "Use default").click();
+  await button(page, "Apply").click();
+  await expect(heading).toHaveCount(0);
+  await expect(
+    page.locator("section h2").filter({ hasText: "Personal details" }),
+  ).toHaveCount(0);
+  await expect(page.locator("section h1").first()).toHaveText(seed.base.name);
 });

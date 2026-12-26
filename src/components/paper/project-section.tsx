@@ -32,6 +32,7 @@ function ProjectEntry({ item }: { item: ProjectItem }) {
 
 export interface ProjectSectionProps {
   items: ProjectItem[];
+  title: string;
   editing: boolean;
   onOpen: (target: ModuleTarget) => void;
   hidden?: boolean;
@@ -39,6 +40,7 @@ export interface ProjectSectionProps {
 
 export function ProjectSection({
   items,
+  title,
   editing,
   onOpen,
   hidden,
@@ -47,7 +49,7 @@ export function ProjectSection({
   if (visible.length === 0) return null;
   return (
     <PaperSection
-      title="项目经历"
+      title={title}
       target={{ kind: "project" }}
       editing={editing}
       onOpen={onOpen}

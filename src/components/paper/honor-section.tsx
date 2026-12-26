@@ -5,6 +5,7 @@ import type { HonorItem, ModuleTarget } from "@/lib/types";
 
 export interface HonorSectionProps {
   items: HonorItem[];
+  title: string;
   editing: boolean;
   onOpen: (target: ModuleTarget) => void;
   hidden?: boolean;
@@ -12,6 +13,7 @@ export interface HonorSectionProps {
 
 export function HonorSection({
   items,
+  title,
   editing,
   onOpen,
   hidden,
@@ -20,7 +22,7 @@ export function HonorSection({
   if (visible.length === 0) return null;
   return (
     <PaperSection
-      title="荣誉奖项"
+      title={title}
       target={{ kind: "honor" }}
       editing={editing}
       onOpen={onOpen}

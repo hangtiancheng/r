@@ -4,7 +4,7 @@
 
 ## Backup format
 
-Start with **More → Download resume JSON**. Save the file as one complete UTF-8 JSON object. Keep all top-level fields except the optional `$schema` editor hint. The importer rejects missing fields, unknown properties, incorrect types, duplicate IDs, and inconsistent section references.
+Start with **More → Download resume JSON**. Save the file as one complete UTF-8 JSON object. Keep all top-level fields except the optional `$schema` editor hint and `moduleNames` overrides. The importer rejects missing fields, unknown properties, incorrect types, duplicate IDs, and inconsistent section references.
 
 | Field                      | Meaning                                                                                                                        |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
@@ -13,8 +13,11 @@ Start with **More → Download resume JSON**. Save the file as one complete UTF-
 | `base`                     | Personal details, birth display, graduate status, first employment month, contact information, and highest degree.             |
 | `edu`, `works`, `projects` | Education, work, and project entries. Each job has its own `details` array.                                                    |
 | `honors`, `customModules`  | Awards and custom sections. Each custom section has an ID, name, and Markdown body.                                            |
-| `hiddenModules`            | Hidden built-in section names without the `kind:` prefix. Entries and custom sections use their own optional `hidden` boolean. |
+| `moduleNames`              | Optional display names for `base`, `edu`, `work`, `project`, and `honor`. Unspecified keys use the English labels in Sections. |
+| `hiddenModules`            | Hidden built-in section IDs without the `kind:` prefix. Entries and custom sections use their own optional `hidden` boolean.   |
 | `moduleOrder`              | Every built-in and custom section key exactly once, including hidden sections.                                                 |
+
+Names must be nonblank, single-line strings. The editor trims surrounding whitespace and omits overrides that match the default. Renaming a section preserves its order, visibility, and entries. Custom sections keep their names in `customModules[].name`.
 
 For example, a resume with one custom section whose ID is `skills` can place it after education using this order.
 
@@ -35,7 +38,7 @@ For example, a resume with one custom section whose ID is `skills` can place it 
 - Use `YYYY-MM` with years 1000 through 9999 and months 01 through 12. Birth month is required. Birth and first employment months cannot be in the future. Age uses the browser’s local year and month.
 - Name, mobile number, and email are required. Enter an 11-digit Chinese mobile number beginning with 1, without the +86 prefix. Email addresses need a local part, an @ sign, and a domain containing a dot.
 - Supply a school, company, project name, award name, or section name for the corresponding entry. Education, work, and project entries need a start month. When `ongoing` is true, the `end` field can be empty. Otherwise the end month must be at least the start month. Award dates are optional.
-- The editor shows English controls while the resume uses Chinese headings and date labels. Gender and degree choices retain their Chinese values in JSON. Keep those values when editing a backup by hand.
+- The editor uses English controls. The bundled resume has Chinese section names and date labels. Gender and degree choices retain their Chinese values in JSON. Keep those values when editing a backup by hand.
 - Markdown links support HTTP, HTTPS, mailto, and tel. The project link field also accepts plain text and detects HTTP and HTTPS links.
 
 ## Storage

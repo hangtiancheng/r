@@ -15,7 +15,12 @@ import {
 import { CustomModuleRow } from "@/components/modules/custom-module-row";
 import { ModuleRow } from "@/components/modules/module-row";
 import { SortableModule } from "@/components/modules/sortable-module";
-import { MODULES, orderedModuleTargets, targetKey } from "@/lib/modules";
+import {
+  MODULES,
+  moduleName,
+  orderedModuleTargets,
+  targetKey,
+} from "@/lib/modules";
 import type { ModuleKind, ModuleTarget, ResumeDoc } from "@/lib/types";
 
 export interface ModuleListProps {
@@ -66,9 +71,13 @@ export function ModuleList({
         <div className="flex flex-col gap-1">
           {targets.map((target) => {
             if ("kind" in target) {
-              const meta = MODULES.find(
+              const definition = MODULES.find(
                 (module) => module.kind === target.kind,
               )!;
+              const meta = {
+                ...definition,
+                label: moduleName(data, target.kind),
+              };
               return (
                 <SortableModule
                   key={targetKey(target)}

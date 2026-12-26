@@ -2,7 +2,10 @@ import { RequiredIndicator } from "@/components/controls/required-indicator";
 import { MonthPicker } from "@/components/controls/month-picker";
 import { OptionsSelect } from "@/components/controls/options-select";
 import { SwitchField } from "@/components/controls/switch-field";
-import { ModuleDialog } from "@/components/dialogs/module-dialog";
+import {
+  ModuleDialog,
+  type BuiltinDialogProps,
+} from "@/components/dialogs/module-dialog";
 import {
   Field,
   FieldError,
@@ -21,10 +24,7 @@ import { DEGREES, GENDERS } from "@/lib/format";
 import type { BaseInfo, BirthDisplay, Gender } from "@/lib/types";
 import { issueFor, type ValidationReport } from "@/lib/validation";
 
-export interface BaseInfoDialogProps {
-  onConfirm: () => void;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+export interface BaseInfoDialogProps extends BuiltinDialogProps {
   base: BaseInfo;
   onChange: (patch: Partial<BaseInfo>) => void;
   report: ValidationReport;
@@ -36,12 +36,10 @@ const BIRTH_DISPLAYS: { value: BirthDisplay; label: string }[] = [
 ];
 
 export function BaseInfoDialog({
-  onConfirm,
-  open,
-  onOpenChange,
   base,
   onChange,
   report,
+  ...dialog
 }: BaseInfoDialogProps) {
   const today = new Date();
   const nameError = issueFor(report, "base:name");
@@ -50,12 +48,7 @@ export function BaseInfoDialog({
   const telError = issueFor(report, "base:tel");
   const emailError = issueFor(report, "base:email");
   return (
-    <ModuleDialog
-      onConfirm={onConfirm}
-      open={open}
-      onOpenChange={onOpenChange}
-      title="Personal details"
-    >
+    <ModuleDialog {...dialog}>
       <FieldGroup className="gap-3 sm:grid sm:grid-cols-2">
         <Field data-invalid={!!nameError}>
           <FieldLabel htmlFor="base-name">

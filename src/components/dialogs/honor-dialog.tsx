@@ -3,7 +3,10 @@ import { MonthPicker } from "@/components/controls/month-picker";
 import { AddEntryButton } from "@/components/dialogs/add-entry-button";
 import { EntryCard } from "@/components/dialogs/entry-card";
 import { EntryEmpty } from "@/components/dialogs/entry-empty";
-import { ModuleDialog } from "@/components/dialogs/module-dialog";
+import {
+  ModuleDialog,
+  type BuiltinDialogProps,
+} from "@/components/dialogs/module-dialog";
 import {
   Field,
   FieldError,
@@ -16,31 +19,21 @@ import { newHonorItem } from "@/lib/factories";
 import type { HonorItem } from "@/lib/types";
 import { issueFor, type ValidationReport } from "@/lib/validation";
 
-export interface HonorDialogProps {
-  onConfirm: () => void;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+export interface HonorDialogProps extends BuiltinDialogProps {
   items: HonorItem[];
   onChange: (items: HonorItem[]) => void;
   report: ValidationReport;
 }
 
 export function HonorDialog({
-  onConfirm,
-  open,
-  onOpenChange,
   items,
   onChange,
   report,
+  ...dialog
 }: HonorDialogProps) {
   const list = entryListActions(items, onChange);
   return (
-    <ModuleDialog
-      onConfirm={onConfirm}
-      open={open}
-      onOpenChange={onOpenChange}
-      title="Awards"
-    >
+    <ModuleDialog {...dialog}>
       {items.length === 0 && (
         <EntryEmpty
           title="No awards yet"
